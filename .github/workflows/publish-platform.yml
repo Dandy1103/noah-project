@@ -11,6 +11,9 @@ permissions:
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/master'
     uses: Dandy1103/noah-platform/.github/workflows/publish-platform.yml@develop
+    with:
+      notify-develop: true
     secrets:
       PLATFORM_DISPATCH_TOKEN: ${{ secrets.PLATFORM_DISPATCH_TOKEN }}
