@@ -1,1 +1,7 @@
-@use '@dandy1103/ui/styles/controls';
+@use '@dandy1103/ui/styles/reset';
+@use '@dandy1103/ui/styles/controls' as ui;
+@use '@dandy1103/ui/styles/status-tag';
+@use '@dandy1103/ui/styles/panels';
+@use '@dandy1103/ui/styles/utilities';
+
+@include ui.description-list;

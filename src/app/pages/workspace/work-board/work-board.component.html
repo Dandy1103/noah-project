@@ -1,0 +1,144 @@
+<section class="u-grid u-gap-md" aria-label="專案工作看板">
+  <header class="u-flex u-flex-wrap u-items-end u-justify-end u-gap-sm">
+    <noah-select
+      label="看板分組"
+      [options]="groupOptions"
+      [value]="groupBy()"
+      (valueChange)="changeGroupBy($event)" />
+    <noah-button message="新增水道" (click)="openWaterwayDialog()" />
+  </header>
+
+  <section class="u-grid u-gap-sm u-border-bottom u-pb-md" aria-label="Sprint 篩選">
+    <div class="u-flex u-flex-wrap u-items-center u-justify-between u-gap-sm">
+      <div class="u-flex u-flex-wrap u-items-baseline u-gap-sm">
+        <h3 class="u-text-lg">Sprint</h3>
+        <span class="u-text-sm u-text-secondary">{{ sprintMetaLabel() }}</span>
+      </div>
+      <noah-button
+        size="small"
+        [variant]="isBacklog() ? 'primary' : 'secondary'"
+        [ariaPressed]="isBacklog()"
+        [message]="'Backlog (' + backlogCount() + ')'"
+        (click)="selectBacklog()" />
+    </div>
+    <div class="u-overflow-x-auto">
+      <noah-segmented-control
+        label="Sprint 篩選"
+        [options]="sprintOptions()"
+        [value]="isBacklog() ? '' : sprintId()"
+        (valueChange)="selectSprint($event)" />
+    </div>
+  </section>
+
+  @if (visibleItems().length === 0 && groupBy() !== 'waterway') {
+    <div class="u-border u-rounded u-p-xl u-text-center u-bg-surface">
+      <p class="u-font-semibold">{{ isBacklog() ? 'Backlog 尚無工作單' : '此 Sprint 尚無工作單' }}</p>
+    </div>
+  } @else {
+    <div class="u-bar-grid" aria-label="工作看板欄位">
+      @for (group of groups(); track group.value) {
+        <section
+          class="u-col-span-3 u-flex u-flex-col u-gap-sm u-p-md u-pt-xs u-rounded u-bg-selected"
+          [attr.aria-label]="group.label"
+          (dragover)="allowDrop($event)"
+          (drop)="dropWorkItem($event, group.value)">
+          <header class="u-flex u-items-center u-justify-between u-gap-sm">
+            <h3 class="u-text-lg">{{ group.label }}</h3>
+            <span class="u-flex u-items-center u-gap-xs">
+              <span class="status-tag" data-tone="neutral">{{ group.items.length }}</span>
+              <noah-button
+                size="small"
+                variant="secondary"
+                message="新增"
+                (click)="openCreateWorkItem(group.value, group.label)" />
+            </span>
+          </header>
+
+          @for (item of group.items; track item.id) {
+            <article class="u-grid u-gap-sm u-border u-rounded u-p-md u-bg-surface">
+              <button
+                type="button"
+                class="u-grid u-gap-sm u-w-full u-text-start"
+                draggable="true"
+                [attr.aria-label]="'開啟工作單 ' + item.key + ' ' + item.name"
+                (dragstart)="startDragging($event, item.id)"
+                (click)="openWorkItem(item.id)">
+                <span class="u-text-xs u-text-muted">{{ item.key }} · {{ item.epic }}</span>
+                <span class="u-font-semibold">{{ item.name }}</span>
+                <span class="u-flex u-flex-wrap u-items-center u-gap-xs">
+                  <span class="status-tag" [attr.data-tone]="statusTone(item.status)">{{ statusLabel(item.status) }}</span>
+                  @for (tag of item.tags; track tag) {
+                    <span class="status-tag" data-tone="warning">{{ tag }}</span>
+                  }
+                </span>
+                <span class="u-flex u-justify-between u-gap-sm u-text-sm u-text-secondary">
+                  <span>{{ item.assignees.join('、') || '未指派' }}</span>
+                  <span>{{ item.actualHours }}/{{ item.estimateHours }}h</span>
+                </span>
+              </button>
+
+              <label class="u-grid u-gap-xs u-text-sm">
+                <span>調整 {{ item.key }} 狀態</span>
+                <select
+                  class="u-w-full u-border u-rounded-sm u-p-sm u-bg-surface"
+                  [value]="item.status"
+                  (change)="changeWorkItemStatus(item.id, $any($event.target).value)">
+                  @for (option of statusOptions; track option.value) {
+                    <option [value]="option.value">{{ option.label }}</option>
+                  }
+                </select>
+              </label>
+            </article>
+          } @empty {
+            <p class="u-p-md u-text-center u-text-secondary">拖曳工作單到此處</p>
+          }
+        </section>
+      }
+    </div>
+  }
+
+
+  <noah-dialog
+    [open]="workItemDialogOpen()"
+    title="新增工作單"
+    eyebrow="看板"
+    closeLabel="關閉新增工作單視窗"
+    (closed)="closeCreateWorkItem()">
+    <form id="create-work-item-form" class="u-grid u-gap-md" (submit)="submitWorkItem($event)">
+      <p class="u-text-secondary">新增至「{{ creatingGroupLabel() }}」</p>
+      <noah-input
+        label="工作單名稱"
+        placeholder="整理首頁載入流程"
+        autocomplete="off"
+        required
+        [value]="workItemName"
+        [invalid]="!!workItemNameError"
+        [errorMessage]="workItemNameError"
+        (input)="updateWorkItemName($event)" />
+    </form>
+    <noah-button noahDialogActions type="submit" form="create-work-item-form" message="建立工作單" />
+    <noah-button noahDialogActions variant="secondary" message="取消" (click)="closeCreateWorkItem()" />
+  </noah-dialog>
+
+  <noah-dialog
+    [open]="waterwayDialogOpen()"
+    title="新增水道"
+    eyebrow="看板設定"
+    closeLabel="關閉新增水道視窗"
+    (closed)="closeWaterwayDialog()">
+    <form id="create-waterway-form" class="u-grid u-gap-md" (submit)="submitWaterway($event)">
+      <p class="u-text-secondary">此水道僅套用於「{{ currentSprint()?.name }}」。</p>
+      <noah-input
+        label="水道名稱"
+        placeholder="產品體驗"
+        autocomplete="off"
+        required
+        [value]="waterwayName"
+        [invalid]="!!waterwayNameError"
+        [errorMessage]="waterwayNameError"
+        (input)="updateWaterwayName($event)" />
+    </form>
+    <noah-button noahDialogActions type="submit" form="create-waterway-form" message="建立水道" />
+    <noah-button noahDialogActions variant="secondary" message="取消" (click)="closeWaterwayDialog()" />
+  </noah-dialog>
+</section>
