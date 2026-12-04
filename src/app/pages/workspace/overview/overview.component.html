@@ -1,0 +1,41 @@
+<section class="u-grid u-gap-lg" aria-labelledby="overview-title">
+  <header class="u-flex u-flex-wrap u-items-end u-justify-between u-gap-md">
+    <div class="u-grid u-gap-xs">
+      <h2 id="overview-title" class="u-text-xl">總覽</h2>
+      <p class="u-text-secondary">專案清單與目前 Sprint 狀態。</p>
+    </div>
+    <noah-button message="建立專案" (click)="openCreateProject()" />
+  </header>
+
+  <div class="u-bar-grid">
+    @for (project of store.projects(); track project.id) {
+      <button
+        type="button"
+        class="u-grid u-gap-sm u-text-start u-border u-rounded u-p-md u-bg-surface"
+        (click)="openProject(project.id)">
+        <span class="u-flex u-items-center u-justify-between u-gap-sm">
+          <strong>{{ project.name }}</strong>
+          <span class="status-tag" data-tone="info">{{ project.code }}</span>
+        </span>
+        <span class="u-text-sm u-text-secondary">{{ project.description }}</span>
+        <span class="u-flex u-flex-wrap u-gap-sm u-text-sm">
+          <span>{{ projectMemberCount(project.id) }} 位成員</span>
+          <span>總投入 {{ projectAllocation(project.id) }}%</span>
+        </span>
+      </button>
+    }
+  </div>
+
+  <section class="u-border u-rounded u-p-md">
+    <h3 class="u-text-lg">{{ currentSprint()?.kind === 'backlog' ? 'Backlog' : '目前 Sprint' }}</h3>
+    <p class="u-text-secondary u-mt-sm">
+      {{ store.currentProject().name }} · {{ currentSprint()?.name }}
+      （{{ currentSprintMeta() }}），共 {{ currentSprintWorkCount() }} 張工作單。
+    </p>
+  </section>
+</section>
+
+<app-create-project-dialog
+  [open]="createProjectOpen()"
+  (closed)="closeCreateProject()"
+  (projectCreated)="createProject($event)" />

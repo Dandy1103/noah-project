@@ -7,6 +7,6 @@ npm install
 npm start
 ```
 
-開啟 http://localhost:4212/
+從 Shell 開啟 http://localhost:4200/project
 
 `main` 是穩定版，`develop` 是開發分支。

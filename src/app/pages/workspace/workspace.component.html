@@ -1,0 +1,24 @@
+<main class="u-grid u-gap-md">
+  <noah-page-heading title="專案管理" [breadcrumbs]="breadcrumbs()" />
+
+  @if (store.notification()) {
+    <p class="noah-toast" role="status">{{ store.notification() }}</p>
+  }
+
+  @if (store.boardConflict()) {
+    <div class="noah-toast u-flex u-flex-wrap u-items-center u-justify-between u-gap-sm" role="alert">
+      <span>看板已被其他人更新，為避免覆蓋他人變更，已暫停自動儲存。</span>
+      <noah-button
+        type="button"
+        variant="secondary"
+        message="重新載入看板"
+        (click)="store.reloadCurrentBoard()" />
+    </div>
+  }
+
+  <router-outlet />
+
+  @if (store.selectedWorkItem(); as selectedWorkItem) {
+    <app-work-item-detail [item]="selectedWorkItem" (closed)="store.closeWorkItem()" />
+  }
+</main>
