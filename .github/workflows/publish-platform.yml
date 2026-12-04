@@ -12,8 +12,20 @@ permissions:
 jobs:
   publish:
     if: github.ref == 'refs/heads/master'
-    uses: Dandy1103/noah-platform/.github/workflows/publish-platform.yml@develop
-    with:
-      notify-develop: true
-    secrets:
-      PLATFORM_DISPATCH_TOKEN: ${{ secrets.PLATFORM_DISPATCH_TOKEN }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Build project
+        run: npm run build
+        
+      # Add any other steps you need here
