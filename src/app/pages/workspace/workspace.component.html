@@ -7,12 +7,19 @@
 
   @if (store.boardConflict()) {
     <div class="noah-toast u-flex u-flex-wrap u-items-center u-justify-between u-gap-sm" role="alert">
-      <span>看板已被其他人更新，為避免覆蓋他人變更，已暫停自動儲存。</span>
-      <noah-button
-        type="button"
-        variant="secondary"
-        message="重新載入看板"
-        (click)="store.reloadCurrentBoard()" />
+      <span>看板已被其他人更新，請選擇要保留哪一個版本。</span>
+      <span class="u-flex u-flex-wrap u-gap-sm">
+        <noah-button
+          type="button"
+          variant="secondary"
+          message="使用最新版本"
+          (click)="store.reloadCurrentBoard()" />
+        <noah-button
+          type="button"
+          variant="secondary"
+          message="保留我的版本"
+          (click)="store.overwriteCurrentBoard()" />
+      </span>
     </div>
   }
 
