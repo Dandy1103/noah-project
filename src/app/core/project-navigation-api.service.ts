@@ -36,6 +36,12 @@ interface AppsSessionResponse {
   csrfToken: string;
 }
 
+interface ApiResponse<T> {
+  code: string;
+  message: string;
+  result: T | null;
+}
+
 interface EmployeeDirectoryResponse {
   accounts: {
     employeeNumber: string;
@@ -87,7 +93,13 @@ export class ProjectNavigationApiService {
 
   async createProject(draft: CreateProjectDraft): Promise<CreatedProject> {
     const headers = await this.mutationHeaders();
-    return firstValueFrom(this.http.post<CreatedProject>('/api/projects', draft, { headers }));
+    const response = await firstValueFrom(
+      this.http.post<ApiResponse<CreatedProject>>('/api/projects', draft, { headers }),
+    );
+    if (response.code !== '0' || !response.result) {
+      throw new Error(response.message);
+    }
+    return response.result;
   }
 
   async loadProjectBoard(projectId: string): Promise<ProjectBoardSnapshot> {
@@ -103,14 +115,15 @@ export class ProjectNavigationApiService {
     );
   }
 
-  async saveProjectBoard(projectId: string, snapshot: ProjectBoardSave): Promise<ProjectBoardSnapshot> {
+  async saveProjectBoard(projectId: string, snapshot: ProjectBoardSave, force = false): Promise<ProjectBoardSnapshot> {
     const headers = await this.mutationHeaders();
+    const params = force ? new HttpParams().set('force', 'true') : undefined;
     try {
       return await firstValueFrom(
         this.http.put<ProjectBoardSnapshot>(
           `/api/projects/${encodeURIComponent(projectId)}/board`,
           snapshot,
-          { headers },
+          { headers, params },
         ),
       );
     } catch (error) {

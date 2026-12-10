@@ -868,6 +868,22 @@ export class ProjectWorkspaceStore {
     await this.loadProjectBoard(projectId);
   }
 
+  async overwriteCurrentBoard(): Promise<void> {
+    const projectId = this.currentProjectId();
+    if (!projectId) return;
+    const snapshot = this.boardSaveSnapshot(projectId);
+    const savedKey = this.boardSnapshotKey(snapshot);
+    try {
+      const saved = await this.projectNavigationApi.saveProjectBoard(projectId, snapshot, true);
+      this.boardVersions.set(projectId, saved.version);
+      this.savedBoardSnapshots.set(projectId, savedKey);
+      this.clearBoardConflict(projectId);
+      this.showNotification('已使用目前版本覆蓋看板。');
+    } catch {
+      this.showNotification('看板覆蓋失敗，請重新載入後再試。');
+    }
+  }
+
   private raiseBoardConflict(projectId: string): void {
     const timer = this.boardSaveTimers.get(projectId);
     if (timer) clearTimeout(timer);
