@@ -210,6 +210,7 @@ export class ProjectRoadmapComponent implements AfterViewInit {
         ? this.groupsByTag(items)
         : this.groupsByWorkflow(items);
     const visible = groups.filter((group) => this.isLaneVisible(group.items));
+    if (mode === '') return visible;
     const withItems = visible.filter((group) => group.items.length > 0);
     const empty = visible.filter((group) => group.items.length === 0);
     return [
@@ -948,8 +949,10 @@ export class ProjectRoadmapComponent implements AfterViewInit {
 
   private groupsByWorkflow(items: readonly WorkItem[]): WorkflowGroup[] {
     const workflows = this.projectWorkflows();
-    const uncategorized = items.filter((item) => !item.roadmapLaneId
-      || !workflows.some((workflow) => workflow.id === item.roadmapLaneId));
+    const doneItems = items.filter(item => item.status === 'done');
+    const activeItems = items.filter(item => item.status !== 'done');
+    const uncategorized = activeItems.filter((item) => !item.roadmapLaneId
+    || !workflows.some((workflow) => workflow.id === item.roadmapLaneId));
     return [
       {
         id: 'uncategorized',
@@ -970,6 +973,14 @@ export class ProjectRoadmapComponent implements AfterViewInit {
           items: this.laneItemsWithDoneLast(laneItems),
         };
       }),
+      {
+        id: 'done',
+        label: '已完成',
+        tone: 'neutral',
+        editable: false,
+        completed: true,
+        items: this.laneItemsWithDoneLast(doneItems),
+      },
     ];
   }
 
