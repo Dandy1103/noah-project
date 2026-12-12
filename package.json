@@ -19,7 +19,7 @@
     "@angular/platform-browser-dynamic": "^22.3.3",
     "@angular/router": "^22.3.3",
     "@dandy1103/common": "22.0.0",
-    "@dandy1103/ui": "^22.0.7",
+    "@dandy1103/ui": "^22.0.9",
     "es-module-shims": "^1.5.12",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
