@@ -2,12 +2,14 @@ import { Routes } from '@angular/router';
 import { ComingSoonComponent } from './pages/coming-soon/coming-soon.component';
 import { WorkspaceComponent } from './components/workspace-layout/workspace.component';
 import { redirectToDefaultProject, requireProjectAccess } from './project-navigation.guard';
-import { requireSession } from './require-session';
+import { createSessionCheck } from '@dandy1103/common';
 import { MyWorkComponent } from './components/workspace-layout/my-work/my-work.component';
 import { MyProjectsComponent } from './pages/my-projects/my-projects.component';
 import { ProjectBoardPageComponent } from './pages/project-board-page/project-board-page.component';
 
-export const routes: Routes = [
+const requireSession = createSessionCheck();
+
+export const remoteRoutes: Routes = [
   {
     path: '',
     component: WorkspaceComponent,

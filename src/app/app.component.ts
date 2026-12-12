@@ -1,7 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { signedIn } from './require-session';
-
+import { createSessionCheck } from '@dandy1103/common';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -10,13 +9,14 @@ import { signedIn } from './require-session';
 })
 export class AppComponent {
   readonly shellReady = signal(false);
+  private readonly signedIn = createSessionCheck({ redirectOnNetworkError: true });
 
   constructor() {
     void this.open();
   }
 
   private async open(): Promise<void> {
-    if (!await signedIn()) return;
+    if (!await this.signedIn()) return;
     this.shellReady.set(true);
   }
 }
