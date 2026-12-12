@@ -1,4 +1,3 @@
-export type WorkspaceView = 'overview' | 'board' | 'my-work' | 'people';
 export type WorkStatus = 'todo' | 'doing' | 'done';
 export type BoardGroupBy = 'waterway' | 'status' | 'epic' | 'assignee';
 
@@ -185,17 +184,6 @@ export interface WorkflowDraft {
   tone: WorkflowTone;
 }
 
-export interface CreateWorkItemDraft {
-  name: string;
-  projectId: string;
-  sprintId: string;
-  waterwayId: string;
-  epic: string;
-  status: WorkStatus;
-  assignees: string[];
-  assigneeIds?: string[];
-}
-
 export interface ProjectAllocation {
   projectId: string;
   role: string;
@@ -208,12 +196,6 @@ export interface ProjectMember {
   title: string;
   email: string;
   allocations: ProjectAllocation[];
-}
-
-export interface BoardGroup {
-  value: string;
-  label: string;
-  items: WorkItem[];
 }
 
 export interface ProjectBoardSnapshot {

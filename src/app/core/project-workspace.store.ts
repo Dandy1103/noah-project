@@ -4,7 +4,6 @@ import type { CreatedProject, ProjectPortfolioItem } from './project-portfolio.m
 import type {
   BoardGroupBy,
   CreateProjectDraft,
-  CreateWorkItemDraft,
   ProjectMember,
   ProjectBoardSave,
   ProjectBoardSnapshot,
@@ -50,7 +49,6 @@ export class ProjectWorkspaceStore {
   readonly tagTones = signal<Readonly<Record<string, WorkTagTone>>>({});
   readonly boardConflicts = signal<ReadonlySet<string>>(new Set());
 
-  readonly currentProject = computed(() => this.projectById(this.currentProjectId()));
   readonly currentProjectReadOnly = computed(() =>
     this.projects().find((project) => project.id === this.currentProjectId())?.status === 'ARCHIVED',
   );
@@ -135,11 +133,6 @@ export class ProjectWorkspaceStore {
     void this.loadProjectBoard(projectId);
   }
 
-  createProject(draft: CreateProjectDraft): ProjectSummary {
-    const projectId = this.uniqueProjectId(draft.slug);
-    return this.registerCreatedProject({ id: projectId, slug: draft.slug, name: draft.name.trim() }, draft);
-  }
-
   registerCreatedProject(created: CreatedProject, draft: CreateProjectDraft): ProjectSummary {
     const existing = this.projects().find((project) => project.id === created.id || project.slug === created.slug);
     if (existing) return existing;
@@ -177,23 +170,6 @@ export class ProjectWorkspaceStore {
     this.currentSprintId.set(firstSprintId);
     void this.loadProjectBoard(projectId);
     return project;
-  }
-
-  selectSprint(sprintId: string): void {
-    this.currentSprintId.set(sprintId);
-  }
-
-  createWaterway(projectId: string, sprintId: string, name: string): ProjectWaterway {
-    const base = name.trim().toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, '-').replace(/^-|-$/g, '') || 'waterway';
-    let id = `${sprintId}-${base}`;
-    let suffix = 2;
-    while (this.waterways().some((waterway) => waterway.id === id)) {
-      id = `${sprintId}-${base}-${suffix}`;
-      suffix += 1;
-    }
-    const waterway: ProjectWaterway = { id, projectId, sprintId, name: name.trim() };
-    this.waterways.update((waterways) => [...waterways, waterway]);
-    return waterway;
   }
 
   waterwaysForSprint(sprintId: string): ProjectWaterway[] {
@@ -241,48 +217,6 @@ export class ProjectWorkspaceStore {
     }));
   }
 
-  createWorkItem(draft: CreateWorkItemDraft): WorkItem {
-    const project = this.projectById(draft.projectId);
-    const key = this.nextWorkItemKey(project.code);
-    const createdAt = toLocalDateTime(new Date());
-    const workItem: WorkItem = {
-      id: key.toLowerCase(),
-      key,
-      name: draft.name.trim(),
-      description: '尚無描述。',
-      projectId: draft.projectId,
-      projectIds: [draft.projectId],
-      sprintId: draft.sprintId,
-      waterwayId: draft.waterwayId,
-      plannedMonth: '',
-      roadmapLaneId: '',
-      epic: draft.epic,
-      status: draft.status,
-      tags: [],
-      ...this.assigneeFields(draft.assignees, draft.assigneeIds),
-      collaborators: [],
-      dependencies: [],
-      subtasks: [],
-      startDate: toIsoDate(new Date()),
-      dueDate: '',
-      createdAt,
-      createdBy: this.currentUserName,
-      updatedAt: createdAt,
-      updatedBy: this.currentUserName,
-      estimateHours: 0,
-      actualHours: 0,
-      comments: [],
-      attachments: [],
-      history: [{ author: '系統', content: '建立工作單', time: '今天' }],
-    };
-    this.workItems.update((items) => [...items, workItem]);
-    return workItem;
-  }
-
-  openWorkItem(workItemId: string): void {
-    this.selectedWorkItemId.set(workItemId);
-  }
-
   async openProjectWorkItem(projectId: string, workItemId: string): Promise<void> {
     if (projectId !== this.currentProjectId()) this.currentProjectId.set(projectId);
     await this.loadProjectBoard(projectId);
@@ -314,16 +248,6 @@ export class ProjectWorkspaceStore {
     this.moveWorkItem(workItemId, 'status', status);
   }
 
-  setWorkItemAssignees(workItemId: string, assignees: readonly string[]): void {
-    this.workItems.update((items) => items.map((item) => {
-      if (item.id !== workItemId) return item;
-      return this.withLatestUpdate({
-        ...item,
-        ...this.assigneeUpdate(assignees),
-      });
-    }));
-  }
-
   setWorkItemAssigneeIds(workItemId: string, memberIds: readonly string[]): void {
     this.workItems.update((items) => items.map((item) => {
       if (item.id !== workItemId) return item;
@@ -340,28 +264,6 @@ export class ProjectWorkspaceStore {
       return this.withLatestUpdate({
         ...item,
         attachments: [...new Set(attachments.map((name) => name.trim()).filter(Boolean))],
-      });
-    }));
-  }
-
-  addWorkItemAssignee(workItemId: string, assignee: string): void {
-    const next = assignee.trim();
-    if (!next || next === '未指派') return;
-    this.workItems.update((items) => items.map((item) => {
-      if (item.id !== workItemId || item.assignees.includes(next)) return item;
-      return this.withLatestUpdate({
-        ...item,
-        ...this.assigneeUpdate([...item.assignees, next]),
-      });
-    }));
-  }
-
-  removeWorkItemAssignee(workItemId: string, assignee: string): void {
-    this.workItems.update((items) => items.map((item) => {
-      if (item.id !== workItemId) return item;
-      return this.withLatestUpdate({
-        ...item,
-        ...this.assigneeUpdate(item.assignees.filter((name) => name !== assignee)),
       });
     }));
   }
@@ -445,23 +347,6 @@ export class ProjectWorkspaceStore {
         };
       });
       return this.withLatestUpdate({ ...item, subtasks });
-    }));
-  }
-
-  setWorkItemCollaborators(workItemId: string, collaborators: readonly string[]): void {
-    this.workItems.update((items) => items.map((item) => {
-      if (item.id !== workItemId) return item;
-      return this.withLatestUpdate({
-        ...item,
-        collaborators: this.normalizeAssignees(collaborators),
-      });
-    }));
-  }
-
-  updateWorkItemStartDate(workItemId: string, startDate: string): void {
-    this.workItems.update((items) => items.map((item) => {
-      if (item.id !== workItemId) return item;
-      return this.withLatestUpdate({ ...item, startDate });
     }));
   }
 
@@ -707,17 +592,6 @@ export class ProjectWorkspaceStore {
     return `${this.sprintRange(sprint)} · ${this.sprintPhaseLabel(sprint)}`;
   }
 
-  sprintDaysRemaining(sprint: ProjectSprint): number {
-    if (!sprint.endDate) return 0;
-    const dayMs = 24 * 60 * 60 * 1000;
-    const remaining = Date.parse(sprint.endDate) - Date.parse(toIsoDate(new Date()));
-    return Math.max(0, Math.round(remaining / dayMs));
-  }
-
-  isOverdue(item: WorkItem): boolean {
-    return !!item.dueDate && item.status !== 'done' && item.dueDate < toIsoDate(new Date());
-  }
-
   private withLatestUpdate(item: WorkItem): WorkItem {
     return {
       ...item,
@@ -941,10 +815,6 @@ export class ProjectWorkspaceStore {
     return isoDate.slice(5).replace('-', '/');
   }
 
-  memberWorkItems(memberName: string): WorkItem[] {
-    return this.workItems().filter((item) =>
-      item.assignees.includes(memberName) || item.collaborators.includes(memberName));
-  }
 
   private normalizeAssignees(assignees: readonly string[]): string[] {
     return [...new Set(
@@ -1017,17 +887,6 @@ export class ProjectWorkspaceStore {
     return `${prefix}${highest + 1}`;
   }
 
-  private uniqueProjectId(code: string): string {
-    const base = code.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project';
-    let candidate = base;
-    let suffix = 2;
-    while (this.projects().some((project) => project.id === candidate)) {
-      candidate = `${base}-${suffix}`;
-      suffix += 1;
-    }
-    return candidate;
-  }
-
   private nextWorkItemSequence(projectCode: string): number {
     const prefix = `${projectCode.toUpperCase()}-`;
     const sequences = this.workItems()
@@ -1036,350 +895,6 @@ export class ProjectWorkspaceStore {
       .filter(Number.isFinite);
     return Math.max(0, ...sequences) + 1;
   }
-}
-
-function createWorkItems(): WorkItem[] {
-  return [
-    createWorkItem({
-      key: 'NOAH-201',
-      name: '專案管理UI介面設計',
-      projectId: 'noah',
-      sprintId: 'noah-s9',
-      waterwayId: 'noah-s9-product',
-      workflowId: '',
-      epic: '專案管理',
-      status: 'done',
-      tags: ['UI問題', 'UI 設計'],
-      assignee: 'Admin',
-      collaborators: ['Noah'],
-      estimateHours: 12,
-      actualHours: 11,
-      description: '完成專案管理看板的主要介面配置與元件樣式。',
-      createdAt: '2026-12-01 09:15',
-      updatedAt: minutesAgo(2 * 60),
-      updatedBy: 'Admin',
-      commentCount: 3,
-      subtaskCount: 4,
-      attachments: ['看板線框.png', '元件規格.pdf'],
-    }),
-    createWorkItem({
-      key: 'NOAH-202',
-      name: '專案管理UI介面設計',
-      projectId: 'noah',
-      sprintId: 'noah-s9',
-      waterwayId: 'noah-s9-product',
-      workflowId: '',
-      epic: '專案管理',
-      status: 'doing',
-      tags: ['待處理問題', 'UX 規劃'],
-      assignee: 'Admin',
-      collaborators: ['Mei'],
-      estimateHours: 10,
-      actualHours: 4,
-      description: '整理看板資訊層級與操作流程。',
-      createdAt: '2026-12-01 11:30',
-      updatedAt: minutesAgo(45),
-      updatedBy: 'Mei',
-      commentCount: 3,
-      subtaskCount: 4,
-      attachments: ['流程草圖.png', '互動說明.pdf'],
-    }),
-    createWorkItem({
-      key: 'NOAH-203',
-      name: '專案管理UI介面設計',
-      projectId: 'noah',
-      sprintId: 'noah-s9',
-      waterwayId: 'noah-s9-product',
-      workflowId: '',
-      epic: '專案管理',
-      status: 'todo',
-      tags: ['待處理問題', '互動設計'],
-      assignee: 'Admin',
-      collaborators: [],
-      estimateHours: 8,
-      actualHours: 0,
-      description: '補齊拖曳、建立工作流與工作單的互動細節。',
-      createdAt: '2026-12-01 14:05',
-      updatedAt: minutesAgo(2 * 24 * 60),
-      updatedBy: 'Noah',
-      commentCount: 3,
-      subtaskCount: 4,
-      attachments: ['互動稿.png', '狀態對照.pdf'],
-    }),
-    createWorkItem({
-      key: 'NOAH-210',
-      name: '工作流欄位拖拉體驗',
-      projectId: 'noah',
-      sprintId: 'noah-s9',
-      waterwayId: 'noah-s9-product',
-      workflowId: 'workflow-noah-ui',
-      epic: '專案管理',
-      status: 'doing',
-      tags: ['UI 設計', '互動設計'],
-      assignee: 'Noah',
-      collaborators: ['Mei'],
-      estimateHours: 8,
-      actualHours: 3,
-      description: '確認工作流橫向並排與卡片拖曳回饋。',
-      createdAt: '2026-12-02 10:20',
-      updatedAt: minutesAgo(5 * 60),
-      updatedBy: 'Noah',
-      commentCount: 2,
-      subtaskCount: 3,
-      attachments: ['拖拉狀態.png'],
-    }),
-    createWorkItem({
-      key: 'NOAH-211',
-      name: '工作單卡片資訊架構',
-      projectId: 'noah',
-      sprintId: 'noah-s9',
-      waterwayId: 'noah-s9-product',
-      workflowId: 'workflow-noah-ui',
-      epic: '專案管理',
-      status: 'todo',
-      tags: ['UX 規劃'],
-      assignee: 'Mei',
-      collaborators: ['Noah'],
-      estimateHours: 6,
-      actualHours: 1,
-      description: '定義卡片標題、標籤、預覽與統計欄位。',
-      createdAt: '2026-12-02 15:45',
-      updatedAt: minutesAgo(3 * 24 * 60),
-      updatedBy: 'Mei',
-      commentCount: 1,
-      subtaskCount: 2,
-      attachments: ['卡片規格.pdf'],
-    }),
-    createWorkItem({
-      key: 'NOAH-220',
-      name: '拆分狀態與 Tag 資料模型',
-      projectId: 'noah',
-      sprintId: 'noah-s9',
-      waterwayId: 'noah-s9-platform',
-      workflowId: 'workflow-noah-platform',
-      epic: '專案優化',
-      status: 'done',
-      tags: ['技術債'],
-      assignee: 'Kai',
-      collaborators: ['Noah'],
-      estimateHours: 6,
-      actualHours: 7,
-      description: '將狀態、標籤與工作分類拆為獨立欄位。',
-      createdAt: '2026-11-28 16:10',
-      updatedAt: minutesAgo(60 * 24 * 60),
-      updatedBy: 'Kai',
-      commentCount: 4,
-      subtaskCount: 3,
-      attachments: ['資料模型.png', '遷移清單.pdf'],
-    }),
-    createWorkItem({
-      key: 'NOAH-221',
-      name: '看板 API 契約整理',
-      projectId: 'noah',
-      sprintId: 'noah-s9',
-      waterwayId: 'noah-s9-platform',
-      workflowId: 'workflow-noah-platform',
-      epic: '專案優化',
-      status: 'doing',
-      tags: ['需討論'],
-      assignee: 'Kai',
-      collaborators: ['Mei'],
-      estimateHours: 10,
-      actualHours: 5,
-      description: '整理工作流與工作單的讀寫契約。',
-      createdAt: '2026-12-01 13:50',
-      updatedAt: minutesAgo(8 * 60),
-      updatedBy: 'Kai',
-      commentCount: 2,
-      subtaskCount: 5,
-      attachments: ['API 草稿.md'],
-    }),
-    createWorkItem({
-      key: 'NOAH-230',
-      name: '完成人力分配警示',
-      projectId: 'noah',
-      sprintId: 'noah-s9',
-      waterwayId: 'noah-s9-product',
-      workflowId: 'workflow-noah-ops',
-      epic: '前端 UI 調整',
-      status: 'todo',
-      tags: ['緊急'],
-      assignee: 'Mei',
-      collaborators: ['Noah'],
-      estimateHours: 8,
-      actualHours: 0,
-      description: '成員跨專案投入超過 100% 時標示警示。',
-      createdAt: '2026-12-03 09:05',
-      updatedAt: minutesAgo(20),
-      updatedBy: 'Mei',
-      commentCount: 1,
-      subtaskCount: 3,
-      attachments: ['警示樣式.png'],
-    }),
-    createWorkItem({
-      key: 'PA-42',
-      name: '客服案件列表資訊架構',
-      projectId: 'project-a',
-      sprintId: 'pa-s4',
-      waterwayId: 'pa-s4-service',
-      workflowId: 'workflow-pa-service',
-      epic: '會員系統',
-      status: 'doing',
-      tags: ['客戶回報'],
-      assignee: 'Noah',
-      collaborators: ['Kai'],
-      estimateHours: 10,
-      actualHours: 4,
-      description: '重整客服案件列表的欄位與排序規則。',
-      createdAt: '2026-12-01 10:40',
-      updatedAt: minutesAgo(12 * 60),
-      updatedBy: 'Noah',
-      commentCount: 2,
-      subtaskCount: 3,
-      attachments: ['列表草圖.png'],
-    }),
-    createWorkItem({
-      key: 'PA-48',
-      name: '權限矩陣 API 串接',
-      projectId: 'project-a',
-      sprintId: 'pa-s4',
-      waterwayId: 'pa-s4-platform',
-      workflowId: 'workflow-pa-platform',
-      epic: '系統整合',
-      status: 'todo',
-      tags: ['需討論'],
-      assignee: 'Kai',
-      collaborators: ['Noah'],
-      estimateHours: 16,
-      actualHours: 2,
-      description: '串接權限矩陣 API，對應角色與功能權限。',
-      createdAt: '2026-12-02 11:15',
-      updatedAt: minutesAgo(6 * 24 * 60),
-      updatedBy: 'Kai',
-      commentCount: 1,
-      subtaskCount: 4,
-      attachments: ['權限矩陣.xlsx'],
-    }),
-    createWorkItem({
-      key: 'WEB-18',
-      name: '首頁主視覺響應式調整',
-      projectId: 'website',
-      sprintId: 'web-s2',
-      waterwayId: 'web-s2-experience',
-      workflowId: 'workflow-web-experience',
-      epic: '前端 UI 調整',
-      status: 'doing',
-      tags: ['需討論'],
-      assignee: 'Mei',
-      collaborators: ['Noah'],
-      estimateHours: 8,
-      actualHours: 3,
-      description: '調整首頁主視覺於各斷點的版面與圖片裁切。',
-      createdAt: '2026-12-01 17:25',
-      updatedAt: minutesAgo(14 * 24 * 60),
-      updatedBy: 'Mei',
-      commentCount: 2,
-      subtaskCount: 2,
-      attachments: ['首頁稿.png'],
-    }),
-    createWorkItem({
-      key: 'WEB-21',
-      name: '服務頁內容盤點',
-      projectId: 'website',
-      sprintId: 'web-s2',
-      waterwayId: 'web-s2-content',
-      workflowId: 'workflow-web-content',
-      epic: '內容重整',
-      status: 'todo',
-      tags: [],
-      assignee: 'Noah',
-      collaborators: ['Yu'],
-      estimateHours: 6,
-      actualHours: 1,
-      description: '盤點服務頁現有內容並標記待更新項目。',
-      createdAt: '2026-12-02 08:55',
-      updatedAt: minutesAgo(90 * 24 * 60),
-      updatedBy: 'Yu',
-      commentCount: 0,
-      subtaskCount: 2,
-      attachments: [],
-    }),
-  ];
-}
-
-interface WorkItemSeed {
-  key: string;
-  name: string;
-  projectId: string;
-  sprintId: string;
-  waterwayId: string;
-  workflowId: string;
-  epic: string;
-  status: WorkStatus;
-  tags: string[];
-  assignee: string;
-  collaborators?: string[];
-  estimateHours: number;
-  actualHours: number;
-  description: string;
-  createdAt: string;
-  updatedAt: string;
-  updatedBy: string;
-  commentCount: number;
-  subtaskCount: number;
-  attachments: string[];
-}
-
-function createWorkItem(seed: WorkItemSeed): WorkItem {
-  const comments = Array.from({ length: seed.commentCount }, (_, index) => ({
-    author: index % 2 === 0 ? 'Noah' : 'Mei',
-    content: index === 0 ? '流程初稿已整理，待確認例外情境。' : `補充意見 ${index + 1}`,
-    time: `今天 ${10 + index}:20`,
-  }));
-  const subtasks = Array.from({ length: seed.subtaskCount }, (_, index) => ({
-    title: ['確認需求與驗收條件', '完成核心流程', '補齊驗證', '整理交付說明', '同步設計稿'][index] ?? `子工作 ${index + 1}`,
-    done: seed.status === 'done' || index === 0,
-    assignee: index === 0 ? seed.assignee : (seed.collaborators?.[0] ?? ''),
-    dueDate: index < 2 ? '2026-12-10' : '',
-  }));
-  const collaborators = [...new Set(
-    (seed.collaborators ?? []).filter((name) => !!name.trim() && name !== '未指派' && name !== seed.assignee),
-  )];
-
-  return {
-    id: seed.key.toLowerCase(),
-    key: seed.key,
-    name: seed.name,
-    projectId: seed.projectId,
-    projectIds: [seed.projectId],
-    sprintId: seed.sprintId,
-    waterwayId: seed.waterwayId,
-    plannedMonth: '2026-12',
-    roadmapLaneId: seed.workflowId,
-    epic: seed.epic,
-    status: seed.status,
-    tags: seed.tags,
-    assignees: seed.assignee && seed.assignee !== '未指派' ? [seed.assignee] : [],
-    assigneeIds: [],
-    collaborators,
-    dependencies: [],
-    description: seed.description,
-    subtasks,
-    startDate: seed.createdAt.slice(0, 10),
-    dueDate: '2026-12-12',
-    createdAt: seed.createdAt,
-    createdBy: seed.updatedBy,
-    updatedAt: seed.updatedAt,
-    updatedBy: seed.updatedBy,
-    estimateHours: seed.estimateHours,
-    actualHours: seed.actualHours,
-    comments,
-    attachments: seed.attachments,
-    history: [
-      { author: '系統', content: '建立工作單', time: '12/01 09:00' },
-      { author: seed.assignee, content: `狀態更新為「${statusLabel(seed.status)}」`, time: '今天 09:35' },
-    ],
-  };
 }
 
 function toIsoDate(date: Date): string {
@@ -1395,20 +910,10 @@ function toLocalDateTime(date: Date): string {
   return `${toIsoDate(date)} ${hour}:${minute}`;
 }
 
-function minutesAgo(minutes: number): string {
-  return toLocalDateTime(new Date(Date.now() - minutes * 60_000));
-}
-
 function addDays(date: Date, days: number): Date {
   const next = new Date(date);
   next.setDate(next.getDate() + days);
   return next;
-}
-
-function statusLabel(status: WorkStatus): string {
-  if (status === 'doing') return '進行中';
-  if (status === 'done') return '已完成';
-  return '待處理';
 }
 
 function defaultToneForTag(tag: string): WorkTagTone {
