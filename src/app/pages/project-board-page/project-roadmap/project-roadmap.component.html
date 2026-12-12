@@ -48,7 +48,7 @@
         [class]="laneShellClass(group.tone, group.completed)"
         [attr.aria-label]="group.completed ? group.label + '（已完成）' : group.label"
         (dragenter)="canDragCards() && enterLane($event, group.id)"
-        (dragover)="canDragCards() && allowDrop($event)"
+        (dragover)="canDragCards() && allowDrop($event, group.id)"
         (drop)="canDragCards() && dropTask($event, group.id)">
         <header class="u-flex u-items-center u-gap-sm u-py-sm u-min-h-0">
           <span [class]="laneDotClass(group.tone)" aria-hidden="true"></span>
@@ -102,7 +102,7 @@
                       type="checkbox"
                       [disabled]="readOnly()"
                       [checked]="item.status === 'done'"
-                      (change)="toggleCardDone(item.id, $any($event.target).checked)" />
+                      (change)="toggleCardDone(item.id, $any($event.target).checked, $event)" />
                   </label>
                   <span
                     [class]="titleClass(item.status)"

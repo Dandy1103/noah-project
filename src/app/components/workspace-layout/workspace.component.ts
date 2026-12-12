@@ -1,3 +1,4 @@
+import { ToastService } from '@dandy1103/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -23,6 +24,7 @@ export class WorkspaceComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly currentUrl = signal(this.router.url);
+  private readonly toast = inject(ToastService);
 
   readonly breadcrumbs = computed<readonly NoahBreadcrumb[]>(() => [
     { label: '首頁', href: '/portal' },
@@ -31,11 +33,33 @@ export class WorkspaceComponent {
   ]);
 
   constructor() {
+    this.store.boardFeedback$
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe((failure) => {
+      const message = failure === 'load-failed'
+        ? '專案看板暫時無法讀取，請稍後重試。'
+        : '看板變更儲存失敗，請重新整理後再試。';
+      this.toast.showError(message);
+    });
     void this.store.loadProjectNavigation();
-    this.router.events.pipe(
-      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      takeUntilDestroyed(this.destroyRef),
-    ).subscribe((event) => this.currentUrl.set(event.urlAfterRedirects));
+    this.store.boardFeedback$
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe((feedback) => {
+      switch (feedback) {
+        case 'load-failed':
+          this.toast.showError('專案看板暫時無法讀取，請稍後重試。');
+          break;
+        case 'save-failed':
+          this.toast.showError('看板變更儲存失敗，請重新整理後再試。');
+          break;
+        case 'overwrite-succeeded':
+          this.toast.showSuccess('已使用目前版本覆蓋看板。');
+          break;
+        case 'overwrite-failed':
+          this.toast.showError('看板覆蓋失敗，請重新載入後再試。');
+          break;
+      }
+    });
   }
 
   private currentPageLabel(): string {

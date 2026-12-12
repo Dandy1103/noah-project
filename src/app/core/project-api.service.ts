@@ -134,6 +134,36 @@ export class ProjectNavigationApiService {
     }
   }
 
+  patchWorkItemWorkflow(
+    projectId: string,
+    workItemId: string,
+    boardVersion: number,
+    from: string,
+    to: string,
+  ) {
+    return this.patchWorkItemField(projectId, workItemId, boardVersion, 'roadmapLaneId', from, to);
+  }
+
+  async patchWorkItemField(
+    projectId: string,
+    workItemId: string,
+    boardVersion: number,
+    field: 'roadmapLaneId' | 'status' | 'name',
+    from: string,
+    to: string,
+  ): Promise<{ version: number; workItem: ProjectBoardSnapshot['workItems'][number] }> {
+    const headers = await this.mutationHeaders();
+    const url = `/api/projects/${encodeURIComponent(projectId)}/work-items/${encodeURIComponent(workItemId)}`;
+
+    return firstValueFrom(
+      this.http.patch<{ version: number; workItem: ProjectBoardSnapshot['workItems'][number] }>(
+        url,
+        { boardVersion, changes: { [field]: { from, to } } },
+        { headers },
+      ),
+    );
+  }
+
   async loadAvailableMembers(): Promise<readonly ProjectMemberOption[]> {
     const accounts: EmployeeDirectoryResponse['accounts'] = [];
     let offset = 0;

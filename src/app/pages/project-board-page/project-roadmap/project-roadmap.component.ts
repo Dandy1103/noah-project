@@ -1,8 +1,9 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ViewportScroller } from '@angular/common';
 import { AfterViewInit, Component, DestroyRef, ElementRef, HostListener, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { createConfirmation } from '@dandy1103/common';
+import { createConfirmation, ToastService } from '@dandy1103/common';
 import {
   NoahButtonComponent,
   NoahDatePickerComponent,
@@ -85,7 +86,7 @@ export class ProjectRoadmapComponent implements AfterViewInit {
   private readonly settleTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly completeSettleMs = 480;
   private tagToneMenuTrigger: HTMLElement | null = null;
-
+  private readonly toast = inject(ToastService);
   readonly settlingDoneIds = signal<ReadonlySet<string>>(new Set());
   readonly queryDraft = signal('');
   readonly memberDraft = signal('');
@@ -402,6 +403,10 @@ export class ProjectRoadmapComponent implements AfterViewInit {
       return;
     }
     const field = this.editingField();
+    if (field === 'name') {
+      void this.saveWorkItemName(editingId, this.name.trim());
+      return;
+    }
     this.store.updateRoadmapWorkItem(editingId, this.taskDraft());
     if (field === 'projects') this.store.setWorkItemProjectIds(editingId, this.projectIds);
     if (field === 'dependencies') this.store.setWorkItemDependencies(editingId, this.dependencies);
@@ -411,6 +416,35 @@ export class ProjectRoadmapComponent implements AfterViewInit {
     this.editingField.set(null);
   }
 
+  private readonly savingWorkItemNames = new Set<string>();
+
+  private async saveWorkItemName(workItemId: string, name: string): Promise<void> {
+    if (this.savingWorkItemNames.has(workItemId)) return;
+    this.savingWorkItemNames.add(workItemId);
+
+    try {
+      await this.store.saveWorkItemField(workItemId, 'name', name);
+
+      if (this.editingId() !== workItemId ||
+          this.editingField() !== 'name' || this.name.trim() !== name) return;
+
+      const updated = this.projectItems().find((item) => item.id === workItemId);
+      if (updated) this.fillEditorFromItem(updated);
+      this.submitted = false;
+      this.editingField.set(null);
+    } catch (error) {
+      if (error instanceof HttpErrorResponse) {
+        this.toast.showError(error.status === 409
+          ? '這張工作單的名稱已被更新，請重新載入再試。'
+          : '名稱更新失敗，請稍後再試。');
+      } else {
+        this.toast.showError(error instanceof Error ? error.message : '名稱更新失敗。');
+      }
+    } finally {
+      this.savingWorkItemNames.delete(workItemId);
+    }
+  }
+  
   commitSelectField(field: EditorField, value: string): void {
     if (field === 'placement') this.changePlacement(value);
     else if (field === 'status') this.changeStatus(value);
@@ -922,27 +956,50 @@ export class ProjectRoadmapComponent implements AfterViewInit {
     requestAnimationFrame(() => ghost.remove());
   }
 
-  allowDrop(event: DragEvent): void {
-    if (!this.canDragCards()) return;
+  allowDrop(event: DragEvent, groupId?: string): void {
+    if (!this.canDragCards() || groupId === 'done') return;
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
   }
 
   enterLane(event: DragEvent, groupId: string): void {
-    if (!this.canDragCards()) return;
+    if (!this.canDragCards() || groupId === 'done') return;
     event.preventDefault();
     const workItemId = this.draggedWorkItemId;
     if (!workItemId || this.draggedLaneId === groupId) return;
-    this.moveCardToGroup(workItemId, groupId);
     this.draggedLaneId = groupId;
   }
 
-  dropTask(event: DragEvent, groupId: string): void {
-    if (!this.canDragCards()) return;
+  async dropTask(event: DragEvent, groupId: string): Promise<void> {
+    if (!this.canDragCards() || groupId === 'done') return;
     event.preventDefault();
+
     const workItemId = event.dataTransfer?.getData('text/plain') || this.draggedWorkItemId;
-    if (workItemId) this.moveCardToGroup(workItemId, groupId);
+    if (!workItemId) {
+      this.endDragging();
+      return;
+    }
+
+    const isWorkflow = groupId === 'uncategorized' ||
+      this.projectWorkflows().some((workflow) => workflow.id === groupId);
+    if (!isWorkflow) {
+      this.moveCardToGroup(workItemId, groupId);
+      this.endDragging();
+      return;
+    }
+
     this.endDragging();
+    try {
+      await this.store.saveWorkItemWorkflow(workItemId, groupId);
+    } catch (error) {
+      if (error instanceof HttpErrorResponse) {
+        this.toast.showError(error.status === 409
+          ? '這張工作單的工作流已變更，請重新載入再試。'
+          : '工作單移動失敗，請稍後再試。');
+      } else {
+        this.toast.showError(error instanceof Error ? error.message : '工作單移動失敗。');
+      }
+    }
   }
 
   private readonly untaggedGroupId = '__untagged__';
@@ -1301,10 +1358,36 @@ export class ProjectRoadmapComponent implements AfterViewInit {
     return 'u-bg-brand';
   }
 
-  toggleCardDone(workItemId: string, done: boolean): void {
+  async toggleCardDone(workItemId: string, done: boolean, event?: Event): Promise<void> {
     if (this.readOnly()) return;
+
+    const item = this.store.workItems().find((entry) => entry.id === workItemId);
+    if (!item) return;
+
+    const checkbox = event?.target instanceof HTMLInputElement ? event.target : null;
+    if (checkbox) {
+      checkbox.checked = item.status === 'done';
+      checkbox.disabled = true;
+    }
+
     this.clearCompleteSettle(workItemId);
-    this.store.updateWorkItemStatus(workItemId, done ? 'done' : 'todo');
+    try {
+      await this.store.saveWorkItemField(workItemId, 'status', done ? 'done' : 'todo');
+    } catch (error) {
+      if (error instanceof HttpErrorResponse) {
+        this.toast.showError(error.status === 409
+          ? '這張工作單的狀態已變更，請重新載入再試。'
+          : '工作單狀態更新失敗，請稍後再試。');
+      } else {
+        this.toast.showError(error instanceof Error ? error.message : '工作單狀態更新失敗。');
+      }
+      return;
+    } finally {
+      if (checkbox?.isConnected) {
+        checkbox.checked = this.store.workItems().find((entry) => entry.id === workItemId)?.status === 'done';
+        checkbox.disabled = this.readOnly();
+      }
+    }
     if (!done) return;
     this.settlingDoneIds.update((ids) => new Set(ids).add(workItemId));
     const timer = setTimeout(() => {
@@ -1319,6 +1402,7 @@ export class ProjectRoadmapComponent implements AfterViewInit {
     this.settleTimers.set(workItemId, timer);
   }
 
+  
   private clearCompleteSettle(workItemId: string): void {
     const timer = this.settleTimers.get(workItemId);
     if (timer) {

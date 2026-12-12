@@ -1,3 +1,4 @@
+import { Subject } from 'rxjs';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { ProjectBoardConflictError, ProjectNavigationApiService } from './project-api.service';
 import type { CreatedProject, ProjectPortfolioItem } from './project-portfolio.model';
@@ -31,7 +32,8 @@ export class ProjectWorkspaceStore {
   private readonly boardSaveSequences = new Map<string, number>();
   private readonly boardVersions = new Map<string, number>();
   private applyingBoardSnapshot = false;
-
+  private readonly boardFeedbackEvents = new Subject<'load-failed' | 'save-failed' | 'overwrite-succeeded' | 'overwrite-failed'>();
+  readonly boardFeedback$ = this.boardFeedbackEvents.asObservable();
   readonly projects = signal<ProjectSummary[]>([]);
 
   readonly sprints = signal<ProjectSprint[]>([]);
@@ -551,6 +553,62 @@ export class ProjectWorkspaceStore {
     }));
   }
 
+  saveWorkItemWorkflow(workItemId: string, target: string): Promise<void> {
+    const to = target === 'uncategorized' ? '' : target;
+    return this.saveWorkItemField(workItemId, 'roadmapLaneId', to);
+  }
+
+  async saveWorkItemField(
+    workItemId: string,
+    field: 'roadmapLaneId' | 'status' | 'name',
+    to: string,
+  ): Promise<void> {
+    const projectId = this.currentProjectId();
+    if (!projectId || this.currentProjectReadOnly()) return;
+
+    const previous = this.boardSaveChains.get(projectId) ?? Promise.resolve();
+    const request = previous.catch(() => undefined).then(async () => {
+      if (this.currentProjectId() !== projectId) return;
+
+      const before = this.boardSaveSnapshot(projectId);
+      const beforeKey = this.boardSnapshotKey(before);
+      const item = before.workItems.find((entry) => entry.id === workItemId);
+      if (!item) return;
+
+      const from = item[field] ?? '';
+      if (from === to) return;
+
+      if (this.boardConflicts().has(projectId) ||
+          this.savedBoardSnapshots.get(projectId) !== beforeKey) {
+        throw new Error('請先處理看板上尚未儲存的變更，再更新工作單。');
+      }
+
+      await this.projectNavigationApi.patchWorkItemField(
+        projectId, workItemId, before.version, field, from, to,
+      );
+
+      let latest: ProjectBoardSnapshot;
+      try {
+        latest = await this.projectNavigationApi.loadProjectBoard(projectId);
+      } catch {
+        throw new Error('工作單已更新，但看板讀取失敗。請在其他變更儲存後重新整理。');
+      }
+
+      if (this.currentProjectId() !== projectId) return;
+      const current = this.boardSaveSnapshot(projectId);
+      if (current.version !== before.version ||
+          this.boardSnapshotKey(current) !== beforeKey) {
+        throw new Error('工作單已更新；為了保留你手上的其他修改，這次沒有重載看板。');
+      }
+
+      this.applyProjectBoard(latest);
+      this.rememberSavedBoard(projectId, this.boardSnapshotKey(this.boardSaveSnapshot(projectId)));
+    });
+
+    this.boardSaveChains.set(projectId, request.catch(() => undefined));
+    await request;
+  }
+
   deleteWorkItem(workItemId: string): void {
     this.workItems.update((items) => items.filter((item) => item.id !== workItemId));
     if (this.selectedWorkItemId() === workItemId) this.closeWorkItem();
@@ -620,7 +678,7 @@ export class ProjectWorkspaceStore {
       this.rememberSavedBoard(projectId, savedKey);
       this.loadedBoardIds.add(projectId);
     } catch {
-      this.showNotification('專案看板暫時無法讀取，請稍後重試。');
+      this.boardFeedbackEvents.next('load-failed');
     }
   }
 
@@ -716,7 +774,7 @@ export class ProjectWorkspaceStore {
         this.raiseBoardConflict(projectId);
         return;
       }
-      this.showNotification('看板變更儲存失敗，請重新整理後再試。');
+      this.boardFeedbackEvents.next('save-failed');
     }
   }
 
@@ -745,9 +803,9 @@ export class ProjectWorkspaceStore {
       this.boardVersions.set(projectId, saved.version);
       this.savedBoardSnapshots.set(projectId, savedKey);
       this.clearBoardConflict(projectId);
-      this.showNotification('已使用目前版本覆蓋看板。');
+      this.boardFeedbackEvents.next('overwrite-succeeded');
     } catch {
-      this.showNotification('看板覆蓋失敗，請重新載入後再試。');
+      this.boardFeedbackEvents.next('overwrite-failed');
     }
   }
 
@@ -756,7 +814,6 @@ export class ProjectWorkspaceStore {
     if (timer) clearTimeout(timer);
     this.boardSaveTimers.delete(projectId);
     this.boardConflicts.update((conflicts) => new Set(conflicts).add(projectId));
-    this.showNotification('看板已被其他人更新，已暫停自動儲存，請重新載入。');
   }
 
   private clearBoardConflict(projectId: string): void {

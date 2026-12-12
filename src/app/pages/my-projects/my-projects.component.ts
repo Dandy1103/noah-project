@@ -1,3 +1,4 @@
+import { ToastService } from '@dandy1103/common';
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -31,6 +32,7 @@ import { ProjectListFilter, ProjectListSort, ProjectPortfolioItem } from '../../
   host: { class: 'u-block' },
 })
 export class MyProjectsComponent {
+  private readonly toast = inject(ToastService);
   readonly portfolio = inject(ProjectPortfolioStore);
   private readonly workspace = inject(ProjectWorkspaceStore);
   private readonly router = inject(Router);
@@ -104,7 +106,7 @@ export class MyProjectsComponent {
       this.workspace.registerCreatedProject(created, draft);
       this.syncWorkspaceNavigation();
       this.createProjectOpen.set(false);
-      this.workspace.showNotification(`已建立「${created.name}」專案`);
+      this.toast.showSuccess(`已建立「${created.name}」專案`);
       void this.router.navigate(['/project/projects', created.slug, 'board']);
     } catch (error) {
       this.createProjectError.set(error instanceof Error && error.message === 'slug-conflict'
