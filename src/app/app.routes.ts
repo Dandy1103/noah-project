@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
-import { ComingSoonComponent } from './pages/workspace/coming-soon/coming-soon.component';
-import { MyProjectsComponent } from './pages/workspace/my-projects/my-projects.component';
-import { MyWorkComponent } from './pages/workspace/my-work/my-work.component';
-import { ProjectBoardPageComponent } from './pages/workspace/project-board-page/project-board-page.component';
-import { WorkspaceComponent } from './pages/workspace/workspace.component';
+import { ComingSoonComponent } from './pages/coming-soon/coming-soon.component';
+import { WorkspaceComponent } from './components/workspace-layout/workspace.component';
 import { redirectToDefaultProject, requireProjectAccess } from './project-navigation.guard';
 import { requireSession } from './require-session';
+import { MyWorkComponent } from './components/workspace-layout/my-work/my-work.component';
+import { MyProjectsComponent } from './pages/my-projects/my-projects.component';
+import { ProjectBoardPageComponent } from './pages/project-board-page/project-board-page.component';
 
 export const routes: Routes = [
   {

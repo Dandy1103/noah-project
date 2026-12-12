@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { NoahButtonComponent, NoahPageHeadingComponent, type NoahBreadcrumb } from '@dandy1103/ui';
 import { filter } from 'rxjs';
-import { ProjectWorkspaceStore } from './project-workspace.store';
+import { ProjectWorkspaceStore } from '../../core/project-workspace.store';
 import { WorkItemDetailComponent } from './work-item-detail/work-item-detail.component';
 
 @Component({

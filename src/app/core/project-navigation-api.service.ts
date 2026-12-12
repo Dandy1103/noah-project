@@ -6,7 +6,7 @@ import type {
   MyWorkItem,
   ProjectBoardSave,
   ProjectBoardSnapshot,
-} from '../pages/workspace/project-workspace.model';
+} from './project-workspace.model';
 import type {
   CreatedProject,
   ProjectListFilter,

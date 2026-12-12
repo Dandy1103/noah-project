@@ -23,9 +23,9 @@ import type {
   WorkSubtask,
   WorkTagTone,
   WorkflowTone,
-} from '../project-workspace.model';
-import { WORKFLOW_TONES, WORKFLOW_TONE_LABELS, WORK_TAG_TONES, WORK_TAG_TONE_LABELS } from '../project-workspace.model';
-import { ProjectWorkspaceStore } from '../project-workspace.store';
+} from '../../../core/project-workspace.model';
+import { WORKFLOW_TONES, WORKFLOW_TONE_LABELS, WORK_TAG_TONES, WORK_TAG_TONE_LABELS } from '../../../core/project-workspace.model';
+import { ProjectWorkspaceStore } from '../../../core/project-workspace.store';
 
 interface WorkflowGroup {
   id: string;

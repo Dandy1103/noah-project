@@ -1,8 +1,8 @@
 import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { ProjectWorkspaceStore } from '../project-workspace.store';
-import { ProjectRoadmapComponent } from '../project-roadmap/project-roadmap.component';
+import { ProjectRoadmapComponent } from './project-roadmap/project-roadmap.component';
+import { ProjectWorkspaceStore } from '../../core/project-workspace.store';
 
 @Component({
   selector: 'app-project-board-page',

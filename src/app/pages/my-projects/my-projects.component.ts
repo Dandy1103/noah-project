@@ -9,15 +9,12 @@ import {
   type NoahSelectOption,
   type NoahTableHeader,
 } from '@dandy1103/ui';
-import type {
-  ProjectListFilter,
-  ProjectListSort,
-  ProjectPortfolioItem,
-} from '../../../core/project-portfolio.model';
-import { ProjectPortfolioStore } from '../../../core/project-portfolio.store';
-import { CreateProjectDialogComponent } from '../create-project-dialog/create-project-dialog.component';
-import type { CreateProjectDraft } from '../project-workspace.model';
-import { ProjectWorkspaceStore } from '../project-workspace.store';
+
+import type { CreateProjectDraft } from '../../core/project-workspace.model';
+import { ProjectWorkspaceStore } from '../../core/project-workspace.store';
+import { CreateProjectDialogComponent } from './create-project-dialog/create-project-dialog.component';
+import { ProjectPortfolioStore } from '../../core/project-portfolio.store';
+import { ProjectListFilter, ProjectListSort, ProjectPortfolioItem } from '../../core/project-portfolio.model';
 
 @Component({
   selector: 'app-my-projects',

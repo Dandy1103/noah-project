@@ -1,6 +1,6 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { ProjectBoardConflictError, ProjectNavigationApiService } from '../../core/project-navigation-api.service';
-import type { CreatedProject, ProjectPortfolioItem } from '../../core/project-portfolio.model';
+import { ProjectBoardConflictError, ProjectNavigationApiService } from './project-navigation-api.service';
+import type { CreatedProject, ProjectPortfolioItem } from './project-portfolio.model';
 import type {
   BoardGroupBy,
   CreateProjectDraft,

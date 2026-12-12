@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { NoahButtonComponent, NoahDialogComponent, NoahSelectComponent, type NoahSelectOption } from '@dandy1103/ui';
-import type { WorkItem, WorkStatus } from '../project-workspace.model';
-import { ProjectWorkspaceStore } from '../project-workspace.store';
+import { ProjectWorkspaceStore } from '../../../core/project-workspace.store';
+import { WorkItem, WorkStatus } from '../../../core/project-workspace.model';
 
 @Component({
   selector: 'app-work-item-detail',
