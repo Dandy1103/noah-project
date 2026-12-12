@@ -407,6 +407,10 @@ export class ProjectRoadmapComponent implements AfterViewInit {
       void this.saveWorkItemName(editingId, this.name.trim());
       return;
     }
+    if (field === 'description') {
+      void this.saveWorkItemDescription(editingId, this.description);
+      return;
+    }
     this.store.updateRoadmapWorkItem(editingId, this.taskDraft());
     if (field === 'projects') this.store.setWorkItemProjectIds(editingId, this.projectIds);
     if (field === 'dependencies') this.store.setWorkItemDependencies(editingId, this.dependencies);
@@ -414,6 +418,36 @@ export class ProjectRoadmapComponent implements AfterViewInit {
     if (updated) this.fillEditorFromItem(updated);
     this.submitted = false;
     this.editingField.set(null);
+  }
+
+  private readonly savingWorkItemDescriptions = new Set<string>();
+
+  private async saveWorkItemDescription(workItemId: string, description: string): Promise<void> {
+    if (this.savingWorkItemDescriptions.has(workItemId)) return;
+    this.savingWorkItemDescriptions.add(workItemId);
+    try {
+      await this.store.saveWorkItemField(workItemId, 'description', description);
+      if (
+        this.editingId() !== workItemId ||
+        this.editingField() !== 'description' ||
+        this.description !== description
+      ) return;
+
+      const updated = this.projectItems().find((item) => item.id === workItemId);
+      if (updated) this.fillEditorFromItem(updated);
+      this.submitted = false;
+      this.editingField.set(null);
+    } catch (error) {
+      if (error instanceof HttpErrorResponse) {
+        this.toast.showError(error.status === 409
+          ? '這張工作單的說明已被更新，請重新載入再試。'
+          : '說明更新失敗，請稍後再試。');
+      } else {
+        this.toast.showError(error instanceof Error ? error.message : '說明更新失敗。');
+      }
+    } finally {
+      this.savingWorkItemDescriptions.delete(workItemId);
+    }
   }
 
   private readonly savingWorkItemNames = new Set<string>();
@@ -444,21 +478,68 @@ export class ProjectRoadmapComponent implements AfterViewInit {
       this.savingWorkItemNames.delete(workItemId);
     }
   }
-  
+
+  private latestSelectSave: symbol | null = null;
+
+  private async saveWorkItemSelectField(
+    workItemId: string,
+    field: 'dueDate' | 'status' | 'placement',
+    value: string,
+  ): Promise<void> {
+    const request = Symbol();
+    this.latestSelectSave = request;
+    const label = field === 'dueDate' ? '截止日' : field === 'status' ? '狀態' : '工作流';
+
+    try {
+      if (field === 'placement') {
+        await this.store.saveWorkItemWorkflow(workItemId, value);
+      } else {
+        await this.store.saveWorkItemField(workItemId, field, value);
+      }
+      if (this.latestSelectSave !== request || this.editingId() !== workItemId ||
+          this.editingField() !== field) return;
+
+      const updated = this.projectItems().find((item) => item.id === workItemId);
+      if (updated) this.fillEditorFromItem(updated);
+      this.submitted = false;
+      this.editingField.set(null);
+    } catch (error) {
+      if (this.latestSelectSave !== request) return;
+      this.toast.showError(error instanceof HttpErrorResponse && error.status === 409
+        ? `這張工作單的${label}已被更新，請重新載入再試。`
+        : error instanceof HttpErrorResponse
+          ? `${label}更新失敗，請稍後再試。`
+          : error instanceof Error ? error.message : `${label}更新失敗。`);
+    }
+  }
+
   commitSelectField(field: EditorField, value: string): void {
-    if (field === 'placement') this.changePlacement(value);
-    else if (field === 'status') this.changeStatus(value);
-    else if (field === 'startDate') this.startDate = value;
-    else if (field === 'dueDate') this.dueDate = value;
+    if (field === 'dueDate' || field === 'status' || field === 'placement') {
+      const editingId = this.editingId();
+      if (!editingId || this.readOnly()) return;
+      if (field === 'status' && value !== 'todo' && value !== 'doing' && value !== 'done') return;
+      void this.saveWorkItemSelectField(editingId, field, value);
+      return;
+    }
+    if (field === 'startDate') this.startDate = value;
     this.commitFieldEdit();
   }
 
-  updateAssigneesField(memberIds: readonly string[]): void {
-    this.assignees = this.assigneeNamesFor(memberIds);
-    this.assigneeIds = [...memberIds];
+  async updateAssigneesField(memberIds: readonly string[]): Promise<void> {
     const editingId = this.editingId();
-    if (!editingId) return;
-    this.store.setWorkItemAssigneeIds(editingId, memberIds);
+    if (!editingId || this.readOnly()) return;
+
+    const next = [...new Set(memberIds.filter(Boolean))];
+    this.assigneeIds = next;
+    this.assignees = this.assigneeNamesFor(next);
+
+    await this.changeCardAssignees(editingId, next);
+
+    if (this.editingId() !== editingId || this.assigneeIds !== next) return;
+    const saved = this.projectItems().find((item) => item.id === editingId);
+    if (!saved) return;
+    this.assigneeIds = [...saved.assigneeIds];
+    this.assignees = [...saved.assignees];
   }
 
   updateCreateAssignees(memberIds: readonly string[]): void {
@@ -466,21 +547,69 @@ export class ProjectRoadmapComponent implements AfterViewInit {
     this.assigneeIds = [...memberIds];
   }
 
+  private async saveWorkItemList(
+    workItemId: string,
+    field: 'tags' | 'collaborators' | 'projectIds' | 'dependencies',
+    next: readonly string[],
+  ): Promise<boolean> {
+    const item = this.projectItems().find((entry) => entry.id === workItemId);
+    if (!item || this.readOnly()) return false;
+    if (item.projectId !== this.store.currentProjectId()) {
+      this.toast.showError('請從工作單原本所屬的專案編輯。');
+      return false;
+    }
+
+    const labels = { tags: '標籤', collaborators: '協作者', projectIds: '關聯專案', dependencies: '相關工作單' };
+    const label = labels[field];
+    try {
+      await this.store.saveWorkItemField(workItemId, field, next);
+      return true;
+    } catch (error) {
+      this.toast.showError(error instanceof HttpErrorResponse && error.status === 409
+        ? `這張工作單的${label}已被更新，請重新載入再試。`
+        : error instanceof HttpErrorResponse
+          ? error.error?.message || `${label}更新失敗，請稍後再試。`
+          : error instanceof Error ? error.message : `${label}更新失敗。`);
+      return false;
+    }
+  }
+
+  private async saveEditedWorkItemList(
+    editorField: 'tags' | 'collaborators' | 'projects' | 'dependencies',
+    field: 'tags' | 'collaborators' | 'projectIds' | 'dependencies',
+    next: string[],
+  ): Promise<void> {
+    const editingId = this.editingId();
+    if (!editingId || this.readOnly() || this.editingField() !== editorField) return;
+    this[field] = next;
+    const ok = await this.saveWorkItemList(editingId, field, next);
+
+    if (this.editingId() !== editingId || this.editingField() !== editorField || this[field] !== next) return;
+    const saved = this.projectItems().find((item) => item.id === editingId);
+    if (saved) this[field] = [...(saved[field] ?? (field === 'projectIds' ? [saved.projectId] : []))];
+    if (ok && field !== 'tags') {
+      this.submitted = false;
+      this.editingField.set(null);
+    }
+  }
+
   updateCollaboratorsField(values: readonly string[]): void {
-    this.collaborators = [...values];
-    this.commitFieldEdit();
+    const next = [...new Set(values.map((name) => name.trim()).filter((name) => name && name !== '未指派'))];
+    void this.saveEditedWorkItemList('collaborators', 'collaborators', next);
   }
 
   updateProjectsField(values: readonly string[]): void {
-    const current = this.store.currentProjectId();
-    const next = [...new Set(values.filter(Boolean))];
-    this.projectIds = next.includes(current) ? next : [current, ...next];
-    this.commitFieldEdit();
+    const item = this.projectItems().find((entry) => entry.id === this.editingId());
+    if (!item) return;
+    const next = [...new Set(values.map((id) => id.trim()).filter(Boolean))];
+    if (!next.includes(item.projectId)) next.unshift(item.projectId);
+    void this.saveEditedWorkItemList('projects', 'projectIds', next);
   }
 
   updateDependenciesField(values: readonly string[]): void {
-    this.dependencies = [...values];
-    this.commitFieldEdit();
+    const editingId = this.editingId();
+    const next = [...new Set(values.map((id) => id.trim()).filter((id) => id && id !== editingId))];
+    void this.saveEditedWorkItemList('dependencies', 'dependencies', next);
   }
 
   closeEditor(): void {
@@ -1167,9 +1296,30 @@ export class ProjectRoadmapComponent implements AfterViewInit {
     event.stopPropagation();
   }
 
-  changeCardAssignees(workItemId: string, memberIds: readonly string[]): void {
+  readonly pendingCardAssignees = signal(new Map<string, readonly string[]>());
+
+  async changeCardAssignees(workItemId: string, memberIds: readonly string[]): Promise<void> {
     if (this.readOnly()) return;
-    this.store.setWorkItemAssigneeIds(workItemId, memberIds);
+
+    const next = [...new Set(memberIds.filter(Boolean))];
+    this.pendingCardAssignees.update((pending) => new Map(pending).set(workItemId, next));
+
+    try {
+      await this.store.saveWorkItemField(workItemId, 'assigneeIds', next);
+    } catch (error) {
+      this.toast.showError(error instanceof HttpErrorResponse && error.status === 409
+        ? '這張工作單的指派已被更新，請重新載入再試。'
+        : error instanceof HttpErrorResponse
+          ? '指派更新失敗，請稍後再試。'
+          : error instanceof Error ? error.message : '指派更新失敗。');
+    } finally {
+      this.pendingCardAssignees.update((pending) => {
+        if (pending.get(workItemId) !== next) return pending;
+        const updated = new Map(pending);
+        updated.delete(workItemId);
+        return updated;
+      });
+    }
   }
 
   assigneePickerOptions(): readonly NoahSelectOption[] {
@@ -1431,18 +1581,36 @@ export class ProjectRoadmapComponent implements AfterViewInit {
     return this.tagOptionsFor(this.tags);
   }
 
+  private readonly pendingCardTags = new Map<string, readonly string[]>();
+
   addCardTag(workItemId: string, tag: string): void {
-    if (this.readOnly()) return;
     const nextTag = tag.trim();
     if (!nextTag) return;
-    this.store.addWorkItemTag(workItemId, nextTag);
+    void this.changeCardTags(workItemId, (tags) => tags.includes(nextTag) ? tags : [...tags, nextTag]);
   }
 
   removeCardTag(workItemId: string, tag: string): void {
-    if (this.readOnly()) return;
-    this.store.removeWorkItemTag(workItemId, tag);
+    void this.changeCardTags(workItemId, (tags) => tags.filter((current) => current !== tag));
   }
 
+  private async changeCardTags(
+    workItemId: string,
+    change: (tags: readonly string[]) => readonly string[],
+  ): Promise<void> {
+    if (this.readOnly()) return;
+    const item = this.projectItems().find((entry) => entry.id === workItemId);
+    if (!item) return;
+    const previous = this.pendingCardTags.get(workItemId) ?? item.tags ?? [];
+    const next = change(previous);
+    if (previous.length === next.length && previous.every((tag, index) => tag === next[index])) return;
+
+    this.pendingCardTags.set(workItemId, next);
+    try {
+      await this.saveWorkItemList(workItemId, 'tags', next);
+    } finally {
+      if (this.pendingCardTags.get(workItemId) === next) this.pendingCardTags.delete(workItemId);
+    }
+  }
   updateSummary(item: WorkItem): string {
     return `${item.updatedBy} · ${this.relativeTimeLabel(item.updatedAt)}`;
   }
@@ -1468,9 +1636,8 @@ export class ProjectRoadmapComponent implements AfterViewInit {
   }
 
   private persistTagsWhileEditing(): void {
-    const editingId = this.editingId();
-    if (!editingId || this.editingField() !== 'tags') return;
-    this.store.updateRoadmapWorkItem(editingId, this.taskDraft());
+    if (this.editingField() !== 'tags') return;
+    void this.saveEditedWorkItemList('tags', 'tags', this.tags);
   }
 
   openTagToneMenu(tag: string, event: Event): void {
@@ -1710,9 +1877,17 @@ export class ProjectRoadmapComponent implements AfterViewInit {
     return this.dateOnlyLabel(value);
   }
 
-  changeCardDueDate(workItemId: string, dueDate: string): void {
+  async changeCardDueDate(workItemId: string, dueDate: string): Promise<void> {
     if (this.readOnly()) return;
-    this.store.updateWorkItemDueDate(workItemId, dueDate);
+    try {
+      await this.store.saveWorkItemField(workItemId, 'dueDate', dueDate);
+    } catch (error) {
+      this.toast.showError(error instanceof HttpErrorResponse && error.status === 409
+        ? '這張工作單的截止日已被更新，請重新載入再試。'
+        : error instanceof HttpErrorResponse
+          ? '截止日更新失敗，請稍後再試。'
+          : error instanceof Error ? error.message : '截止日更新失敗。');
+    }
   }
 
   private dateOnlyLabel(value: string): string {

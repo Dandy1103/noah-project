@@ -560,8 +560,9 @@ export class ProjectWorkspaceStore {
 
   async saveWorkItemField(
     workItemId: string,
-    field: 'roadmapLaneId' | 'status' | 'name',
-    to: string,
+    field: 'roadmapLaneId' | 'status' | 'name' | 'description' | 'assigneeIds' | 'dueDate'
+      | 'tags' | 'collaborators' | 'projectIds' | 'dependencies',
+    to: string | readonly string[],
   ): Promise<void> {
     const projectId = this.currentProjectId();
     if (!projectId || this.currentProjectReadOnly()) return;
@@ -575,8 +576,15 @@ export class ProjectWorkspaceStore {
       const item = before.workItems.find((entry) => entry.id === workItemId);
       if (!item) return;
 
-      const from = item[field] ?? '';
-      if (from === to) return;
+      const from = field === 'projectIds'
+      ? (item.projectIds ?? [item.projectId])
+      : field === 'assigneeIds' || field === 'tags' || field === 'collaborators' || field === 'dependencies'
+        ? (item[field] ?? [])
+        : (item[field] ?? '');
+      const unchanged = typeof from === 'string' || typeof to === 'string'
+        ? from === to
+        : from.length === to.length && from.every((id, index) => id === to[index]);
+      if (unchanged) return;
 
       if (this.boardConflicts().has(projectId) ||
           this.savedBoardSnapshots.get(projectId) !== beforeKey) {

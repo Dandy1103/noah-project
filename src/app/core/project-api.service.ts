@@ -148,9 +148,10 @@ export class ProjectNavigationApiService {
     projectId: string,
     workItemId: string,
     boardVersion: number,
-    field: 'roadmapLaneId' | 'status' | 'name',
-    from: string,
-    to: string,
+    field: 'roadmapLaneId' | 'status' | 'name' | 'description' | 'assigneeIds' | 'dueDate'
+      | 'tags' | 'collaborators' | 'projectIds' | 'dependencies',
+    from: string | readonly string[],
+    to: string | readonly string[],
   ): Promise<{ version: number; workItem: ProjectBoardSnapshot['workItems'][number] }> {
     const headers = await this.mutationHeaders();
     const url = `/api/projects/${encodeURIComponent(projectId)}/work-items/${encodeURIComponent(workItemId)}`;

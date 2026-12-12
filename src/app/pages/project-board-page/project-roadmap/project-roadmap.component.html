@@ -228,7 +228,7 @@
                     multiple
                     searchable
                     [options]="assigneePickerOptions()"
-                    [values]="item.assigneeIds"
+                    [values]="pendingCardAssignees().get(item.id) ?? item.assigneeIds"
                     placeholder="未指派"
                     searchPlaceholder="搜尋成員"
                     (valuesChange)="changeCardAssignees(item.id, $event)" />
