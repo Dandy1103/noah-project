@@ -11,11 +11,7 @@
 			"architect": {
 				"build": {
 					"builder": "@angular-architects/native-federation:build",
-					"options": {
-						"entryPoints": ["src/main.ts"],
-						"projectName": "noah-project",
-						"tsConfig": "tsconfig.federation.json"
-					},
+					"options": {},
 					"configurations": {
 						"production": {
 							"target": "noah-project:esbuild:production"
@@ -30,13 +26,10 @@
 				"serve": {
 					"builder": "@angular-architects/native-federation:build",
 					"options": {
-						"target": "noah-project:serve-original:development",
-						"rebuildDelay": 0,
-						"dev": true,
-						"port": 0,
-						"entryPoints": ["src/main.ts"],
-						"projectName": "noah-project",
-						"tsConfig": "tsconfig.federation.json"
+					"target": "noah-project:serve-original:development",
+					"rebuildDelay": 0,
+					"dev": true,
+					"port": 0
 					}
 				},
 				"esbuild": {
