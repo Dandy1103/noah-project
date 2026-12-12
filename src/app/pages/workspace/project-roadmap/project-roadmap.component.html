@@ -910,11 +910,15 @@
           [files]="editorUploadFiles()"
           (filesSelected)="addEditorImages($event)"
           (remove)="removeEditorAttachmentAt($event)" />
-      </form>
-      <noah-button noahDialogActions type="submit" form="roadmap-task-form" message="建立工作單" />
-      <noah-button noahDialogActions variant="secondary" message="取消" (click)="closeEditor()" />
-    }
-  </noah-dialog>
+        </form>
+      }
+      <ng-container ngProjectAs="[noahDialogActions]">
+        @if (!editingId()) {
+          <noah-button type="submit" form="roadmap-task-form" message="建立工作單" />
+          <noah-button variant="secondary" message="取消" (click)="closeEditor()" />
+        }
+      </ng-container>
+    </noah-dialog>
 
   <noah-dialog
     [open]="imageUploadOpen()"
