@@ -1,8 +1,8 @@
-export type ProjectPortfolioStatus = 'ACTIVE' | 'ARCHIVED';
-export type ProjectMembershipStatus = 'ACTIVE' | 'LEFT';
-export type ProjectListFilter = 'ACTIVE' | 'ARCHIVED' | 'ALL';
-export type ProjectListSort = 'PINNED' | 'UPDATED' | 'DURATION' | 'TASKS';
-export type ProjectListView = 'GRID' | 'TABLE';
+export type ProjectPortfolioStatus = "ACTIVE" | "ARCHIVED";
+export type ProjectMembershipStatus = "ACTIVE" | "LEFT";
+export type ProjectListFilter = "ACTIVE" | "ARCHIVED" | "ALL";
+export type ProjectListSort = "PINNED" | "UPDATED" | "DURATION" | "TASKS";
+export type ProjectListView = "GRID" | "TABLE";
 
 export interface ProjectPortfolioSummary {
   activeCount: number;

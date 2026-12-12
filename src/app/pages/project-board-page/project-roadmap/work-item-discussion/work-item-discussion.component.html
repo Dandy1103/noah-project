@@ -1,0 +1,109 @@
+<section class="u-grid u-gap-md" aria-labelledby="editor-feed-title">
+  <div class="u-flex u-items-end u-justify-between u-gap-sm u-border-bottom">
+    <h3 id="editor-feed-title" class="u-m-0 u-text-lg">討論</h3>
+    <div
+      class="u-flex u-items-center u-gap-md"
+      role="tablist"
+      aria-label="留言與動態切換"
+    >
+      <button
+        type="button"
+        role="tab"
+        class="u-m-0 u-px-0 u-pt-0 u-pb-sm u-text-sm u-bg-surface u-border-none u-cursor-pointer"
+        [class.u-font-semibold]="editorFeedTab() === 'comments'"
+        [class.u-text-brand]="editorFeedTab() === 'comments'"
+        [class.u-text-muted]="editorFeedTab() !== 'comments'"
+        [attr.aria-selected]="editorFeedTab() === 'comments'"
+        (click)="changeEditorFeedTab('comments')"
+      >
+        留言
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="u-m-0 u-px-0 u-pt-0 u-pb-sm u-text-sm u-bg-surface u-border-none u-cursor-pointer"
+        [class.u-font-semibold]="editorFeedTab() === 'activity'"
+        [class.u-text-brand]="editorFeedTab() === 'activity'"
+        [class.u-text-muted]="editorFeedTab() !== 'activity'"
+        [attr.aria-selected]="editorFeedTab() === 'activity'"
+        (click)="changeEditorFeedTab('activity')"
+      >
+        全部動態
+      </button>
+    </div>
+  </div>
+
+  @if (editorFeedTab() === "comments") {
+    <div class="u-grid u-gap-md" role="tabpanel">
+      <p class="u-m-0 u-text-sm u-text-secondary">
+        {{ item().createdBy }} 建立了這項工作 · {{ createdDateLabel() }}
+      </p>
+      @for (comment of editorComments(); track $index) {
+        <div class="u-border u-rounded u-p-md u-grid u-gap-xs">
+          <p class="u-m-0 u-text-sm u-text-secondary">
+            {{ comment.author }} · {{ comment.time }}
+          </p>
+          <p class="u-m-0 u-text-md u-break-anywhere">
+            @for (segment of commentSegments(comment.content); track $index) {
+              @if (segment.mention) {
+                <span class="u-font-semibold u-text-brand">{{
+                  segment.text
+                }}</span>
+              } @else {
+                {{ segment.text }}
+              }
+            }
+          </p>
+        </div>
+      } @empty {
+        <p class="u-m-0 u-text-sm u-text-muted">尚無留言</p>
+      }
+    </div>
+  } @else {
+    <div class="u-grid u-gap-sm" role="tabpanel">
+      @for (entry of editorHistory(); track $index) {
+        <div
+          class="u-flex u-flex-wrap u-justify-between u-gap-sm u-border-bottom u-pb-sm"
+        >
+          <span>{{ entry.author }} {{ entry.content }}</span>
+          <span class="u-text-sm u-text-secondary">{{ entry.time }}</span>
+        </div>
+      } @empty {
+        <p class="u-m-0 u-text-sm u-text-muted">尚無動態</p>
+      }
+    </div>
+  }
+
+  <div class="u-grid u-gap-sm">
+    <noah-input
+      label="新增留言"
+      [multiline]="true"
+      rows="2"
+      placeholder="輸入留言，Enter 送出，Shift+Enter 換行，可用 @ 提及"
+      [value]="commentDraft()"
+      (input)="updateCommentDraft($event)"
+      (keydown)="submitCommentOnEnter($event)"
+    />
+    <div class="u-flex u-flex-wrap u-items-center u-gap-sm">
+      <noah-suggest-menu
+        variant="control"
+        icon="person"
+        searchable
+        triggerLabel="@ 提及"
+        placeholder="選擇成員"
+        searchPlaceholder="搜尋成員"
+        [options]="assignableMemberOptions()"
+        (valueChange)="insertCommentMention($event)"
+      />
+      @if (commentDraft().trim()) {
+        <noah-button size="small" message="留言" (click)="submitComment()" />
+        <noah-button
+          size="small"
+          variant="secondary"
+          message="取消"
+          (click)="clearCommentDraft()"
+        />
+      }
+    </div>
+  </div>
+</section>

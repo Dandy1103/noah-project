@@ -19,7 +19,7 @@
     "@angular/platform-browser-dynamic": "^22.3.3",
     "@angular/router": "^22.3.3",
     "@dandy1103/common": "22.0.0",
-    "@dandy1103/ui": "^22.0.4",
+    "@dandy1103/ui": "^22.0.9",
     "es-module-shims": "^1.5.12",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
@@ -33,7 +33,19 @@
     "angular-eslint": "^22.8.0",
     "eslint": "^9.39.5",
     "globals": "^16.5.0",
+    "prettier": "3.10.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "esbuild@0.28.2": true,
+    "lmdb@3.5.9": true,
+    "msgpackr-extract@3.0.7": true
+  },
+  "overrides": {
+    "http-proxy-middleware": "4.2.2",
+    "terser": "5.51.4",
+    "dompurify": "3.5.1"
   }
 }

@@ -1,0 +1,78 @@
+<section class="u-grid u-gap-md" aria-labelledby="my-work-title">
+  <header class="u-flex u-flex-wrap u-items-end u-justify-between u-gap-md">
+    <div class="u-grid u-gap-xs">
+      <h2 id="my-work-title" class="u-text-xl">我的工作單</h2>
+      <p class="u-text-secondary">指派給我的工作單與截止日。</p>
+    </div>
+    <noah-select
+      label="篩選專案"
+      [options]="projectOptions()"
+      [value]="projectFilter()"
+      (valueChange)="changeProjectFilter($event)"
+    />
+  </header>
+
+  @if (error()) {
+    <p class="noah-toast" role="alert">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="u-border u-rounded u-p-xl u-text-center u-text-secondary">
+      載入中⋯
+    </p>
+  } @else {
+    <div class="u-grid u-gap-md">
+      @for (group of groups(); track group.key) {
+        <section class="u-grid u-gap-sm" [attr.aria-label]="group.title">
+          <header
+            class="u-flex u-flex-wrap u-items-baseline u-justify-between u-gap-sm"
+          >
+            <h3 class="u-text-lg">{{ group.title }}</h3>
+            <span class="u-text-sm u-text-secondary">{{ group.meta }}</span>
+          </header>
+
+          @for (item of group.items; track item.id) {
+            <button
+              type="button"
+              class="u-grid u-gap-sm u-w-full u-text-start u-border u-rounded u-p-md u-bg-surface"
+              (click)="openWorkItem(item)"
+            >
+              <span
+                class="u-flex u-flex-wrap u-items-center u-justify-between u-gap-sm"
+              >
+                <span class="u-font-semibold">{{ item.name }}</span>
+                <span class="u-flex u-items-center u-gap-xs">
+                  @if (isOverdue(item)) {
+                    <span class="status-tag" data-tone="danger">逾期</span>
+                  }
+                  <span
+                    class="status-tag"
+                    [attr.data-tone]="statusTone(item.status)"
+                    >{{ statusLabel(item.status) }}</span
+                  >
+                </span>
+              </span>
+              <span
+                class="u-flex u-flex-wrap u-gap-sm u-text-sm u-text-secondary"
+              >
+                <span>{{ item.epic }}</span>
+                @if (item.dueDate) {
+                  <span>截止 {{ item.dueDate }}</span>
+                }
+              </span>
+              <span class="u-flex u-flex-wrap u-gap-xs">
+                @for (tag of item.tags; track tag) {
+                  <span class="status-tag" data-tone="warning">{{ tag }}</span>
+                }
+              </span>
+            </button>
+          }
+        </section>
+      } @empty {
+        <p class="u-border u-rounded u-p-xl u-text-center u-text-secondary">
+          尚無符合條件的工作單。
+        </p>
+      }
+    </div>
+  }
+</section>

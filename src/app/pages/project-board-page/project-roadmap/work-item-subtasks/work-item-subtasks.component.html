@@ -1,0 +1,121 @@
+<section class="u-grid u-gap-sm" aria-labelledby="editor-subtask-title">
+  <h3 id="editor-subtask-title" class="u-m-0 u-text-lg">子工作</h3>
+  @if (editorSubtasks().length) {
+    <ul class="u-list-none u-grid u-gap-sm">
+      @for (subtask of editorSubtasks(); track $index) {
+        <li class="u-grid u-gap-sm">
+          @if (editingSubtaskIndex() === $index) {
+            <div class="u-grid u-gap-sm">
+              <noah-input
+                label="子工作名稱"
+                [value]="editingSubtaskTitle()"
+                (input)="updateEditingSubtaskTitle($event)"
+              />
+              <div class="u-form-grid">
+                <noah-select
+                  label="負責人"
+                  emptyLabel="未指派"
+                  [options]="assignableMemberOptions()"
+                  [value]="editingSubtaskAssignee()"
+                  (valueChange)="editingSubtaskAssignee.set($event)"
+                />
+                <noah-date-picker
+                  label="截止日"
+                  emptyLabel="未設定"
+                  [value]="editingSubtaskDueDate()"
+                  (valueChange)="editingSubtaskDueDate.set($event)"
+                />
+              </div>
+              <div class="u-flex u-gap-sm">
+                <noah-button
+                  size="small"
+                  message="儲存"
+                  (click)="submitSubtaskEdit()"
+                />
+                <noah-button
+                  size="small"
+                  variant="secondary"
+                  message="取消"
+                  (click)="cancelSubtaskEdit()"
+                />
+              </div>
+            </div>
+          } @else {
+            <div
+              class="u-flex u-items-center u-gap-sm u-border-bottom u-pb-sm"
+              title="雙擊編輯子工作"
+              (dblclick)="beginSubtaskEdit($index, $event)"
+            >
+              <input
+                class="u-check u-shrink-0"
+                type="checkbox"
+                [checked]="subtask.done"
+                (change)="toggleEditorSubtask($index, $event)"
+                (dblclick)="$event.stopPropagation()"
+              />
+              <div class="u-flex-1 u-min-w-0 u-grid u-gap-xs">
+                <span
+                  [class.u-line-through]="subtask.done"
+                  [class.u-text-muted]="subtask.done"
+                  >{{ subtask.title }}</span
+                >
+                <span class="u-text-sm u-text-secondary">
+                  {{ subtask.assignee || "未指派" }}
+                  @if (subtask.dueDate) {
+                    · {{ dueDateLabel(subtask.dueDate) }}
+                  }
+                </span>
+              </div>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (!subtaskDraftOpen()) {
+    <p class="u-m-0 u-text-sm u-text-muted">尚無子工作</p>
+  }
+  @if (subtaskDraftOpen()) {
+    <div class="u-grid u-gap-sm">
+      <noah-input
+        label="子工作名稱"
+        [value]="subtaskDraft()"
+        (input)="updateSubtaskDraft($event)"
+      />
+      <div class="u-form-grid">
+        <noah-select
+          label="負責人"
+          emptyLabel="未指派"
+          [options]="assignableMemberOptions()"
+          [value]="subtaskAssigneeDraft()"
+          (valueChange)="subtaskAssigneeDraft.set($event)"
+        />
+        <noah-date-picker
+          label="截止日"
+          emptyLabel="未設定"
+          [value]="subtaskDueDateDraft()"
+          (valueChange)="subtaskDueDateDraft.set($event)"
+        />
+      </div>
+      <div class="u-flex u-gap-sm">
+        <noah-button
+          size="small"
+          message="新增"
+          (click)="submitSubtaskDraft()"
+        />
+        <noah-button
+          size="small"
+          variant="secondary"
+          message="取消"
+          (click)="cancelSubtaskDraft()"
+        />
+      </div>
+    </div>
+  } @else {
+    <noah-button
+      size="small"
+      variant="secondary"
+      message="新增子工作"
+      (click)="beginSubtaskDraft()"
+    />
+  }
+</section>

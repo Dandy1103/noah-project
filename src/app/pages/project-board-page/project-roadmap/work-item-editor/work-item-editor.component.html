@@ -1,0 +1,524 @@
+<noah-dialog
+  [open]="editorOpen()"
+  size="large"
+  [layout]="editingId() ? 'panel' : 'center'"
+  [title]="editorTitle()"
+  [eyebrow]="editorEyebrow()"
+  [message]="editorAriaLabel()"
+  [closeLabel]="editorCloseLabel()"
+  (closed)="closeEditor()"
+>
+  @if (editingId()) {
+    <div class="u-grid u-gap-lg">
+      <div class="u-flex u-items-start u-justify-between u-gap-sm">
+        @if (editingField() === "name") {
+          <div class="u-grid u-min-w-0 u-flex-1 u-gap-sm">
+            <noah-input
+              label="工作單名稱"
+              required
+              [value]="name"
+              [invalid]="!!nameError"
+              [errorMessage]="nameError"
+              (input)="updateName($event)"
+            />
+            <div class="u-flex u-gap-sm">
+              <noah-button
+                size="small"
+                message="儲存"
+                (click)="commitFieldEdit()"
+              />
+              <noah-button
+                size="small"
+                variant="secondary"
+                message="取消"
+                (click)="cancelFieldEdit()"
+              />
+            </div>
+          </div>
+        } @else {
+          <h3
+            class="u-m-0 u-min-w-0 u-flex-1 u-text-lg u-font-semibold"
+            [class.u-line-through]="status === 'done'"
+            [class.u-text-muted]="status === 'done'"
+            title="雙擊編輯名稱"
+            (dblclick)="beginFieldEdit('name', $event)"
+          >
+            {{ name }}
+          </h3>
+        }
+        <noah-icon-button
+          icon="delete"
+          size="compact"
+          label="刪除工作單"
+          variant="inherit"
+          (click)="deleteTask()"
+        />
+      </div>
+
+      <div
+        class="noah-description-list noah-description-list--framed noah-description-list--divided"
+      >
+        <div>
+          <dt>負責人</dt>
+          <dd>
+            <noah-suggest-menu
+              class="u-w-full"
+              variant="control"
+              icon="person"
+              multiple
+              searchable
+              [options]="assigneePickerOptions()"
+              [values]="assigneeIds"
+              placeholder="未指派"
+              searchPlaceholder="搜尋成員"
+              (valuesChange)="updateAssigneesField($event)"
+            />
+          </dd>
+        </div>
+        <div>
+          <dt>日期</dt>
+          <dd>
+            <div class="u-form-grid">
+              <div class="u-grid u-gap-xs">
+                <span class="u-text-sm u-text-secondary">建立日期</span>
+                <span>{{ editorCreatedDateLabel() }}</span>
+              </div>
+              <div
+                class="u-grid u-gap-xs"
+                title="雙擊編輯截止日"
+                (dblclick)="beginFieldEdit('dueDate', $event)"
+              >
+                <span class="u-text-sm u-text-secondary">截止日</span>
+                @if (editingField() === "dueDate") {
+                  <noah-date-picker
+                    emptyLabel="未設定"
+                    [value]="dueDate"
+                    (valueChange)="commitSelectField('dueDate', $event)"
+                  />
+                } @else {
+                  <span [class.u-text-muted]="!dueDate.trim()">{{
+                    dueDate.trim() ? editorDueDateLabel() : "未設定"
+                  }}</span>
+                }
+              </div>
+            </div>
+          </dd>
+        </div>
+        <div
+          title="雙擊編輯工作流"
+          (dblclick)="beginFieldEdit('placement', $event)"
+        >
+          <dt>工作流</dt>
+          <dd>
+            @if (editingField() === "placement") {
+              <noah-select
+                [options]="placementOptions()"
+                [value]="placementValue"
+                (valueChange)="commitSelectField('placement', $event)"
+              />
+            } @else {
+              <span class="status-tag" data-tone="info">{{
+                editorPlacementLabel()
+              }}</span>
+            }
+          </dd>
+        </div>
+        <div
+          title="雙擊編輯專案"
+          (dblclick)="beginFieldEdit('projects', $event)"
+        >
+          <dt>專案</dt>
+          <dd>
+            @if (editingField() === "projects") {
+              <noah-suggest-menu
+                class="u-w-full"
+                variant="control"
+                multiple
+                searchable
+                [options]="projectOptions()"
+                [values]="projectIds"
+                placeholder="選擇專案"
+                searchPlaceholder="搜尋專案"
+                (valuesChange)="updateProjectsField($event)"
+                (dblclick)="$event.stopPropagation()"
+              />
+            } @else {
+              {{ editorProjectLabels() }}
+            }
+          </dd>
+        </div>
+        <div
+          title="雙擊編輯相關"
+          (dblclick)="beginFieldEdit('dependencies', $event)"
+        >
+          <dt>相關</dt>
+          <dd>
+            @if (editingField() === "dependencies") {
+              <noah-suggest-menu
+                class="u-w-full"
+                variant="control"
+                multiple
+                searchable
+                [options]="dependencyOptions()"
+                [values]="dependencies"
+                placeholder="新增相關"
+                searchPlaceholder="搜尋工作單"
+                (valuesChange)="updateDependenciesField($event)"
+                (dblclick)="$event.stopPropagation()"
+              />
+            } @else if (dependencies.length) {
+              {{ editorDependencyLabels() }}
+            } @else {
+              <span class="u-text-muted">無</span>
+            }
+          </dd>
+        </div>
+        <div title="雙擊編輯狀態" (dblclick)="beginFieldEdit('status', $event)">
+          <dt>狀態</dt>
+          <dd>
+            @if (editingField() === "status") {
+              <noah-select
+                [options]="statusOptions"
+                [value]="status"
+                (valueChange)="commitSelectField('status', $event)"
+              />
+            } @else {
+              <span
+                class="status-tag"
+                [attr.data-tone]="
+                  status === 'done'
+                    ? 'success'
+                    : status === 'doing'
+                      ? 'info'
+                      : 'warning'
+                "
+              >
+                {{ editorStatusLabel() }}
+              </span>
+            }
+          </dd>
+        </div>
+        <div title="雙擊編輯標籤" (dblclick)="beginFieldEdit('tags', $event)">
+          <dt>標籤</dt>
+          <dd>
+            @if (editingField() === "tags") {
+              <div
+                class="u-flex u-flex-wrap u-items-center u-gap-xs"
+                (dblclick)="$event.stopPropagation()"
+              >
+                @for (tag of tags; track tag) {
+                  <span class="status-tag" [attr.data-tone]="tagTone(tag)">
+                    <button
+                      type="button"
+                      data-tag-tone-trigger
+                      [attr.aria-label]="'調整標籤顏色 ' + tag"
+                      [attr.aria-expanded]="
+                        tagToneMenuOpen() && editingTagName() === tag
+                      "
+                      (click)="openTagToneMenu(tag, $event)"
+                    >
+                      {{ tag }}
+                    </button>
+                    <button
+                      type="button"
+                      [attr.aria-label]="'移除標籤 ' + tag"
+                      (click)="removeDraftTag(tag)"
+                    >
+                      ×
+                    </button>
+                  </span>
+                }
+                <noah-suggest-menu
+                  variant="tag"
+                  iconOnly
+                  triggerLabel="新增標籤"
+                  placeholder="搜尋或建立標籤"
+                  createLabel="建立"
+                  searchable
+                  creatable
+                  [options]="availableDraftTagOptions()"
+                  (valueChange)="addDraftTag($event)"
+                />
+              </div>
+            } @else if (tags.length) {
+              <div class="u-flex u-flex-wrap u-items-center u-gap-xs">
+                @for (tag of tags; track tag) {
+                  <span class="status-tag" [attr.data-tone]="tagTone(tag)">{{
+                    tag
+                  }}</span>
+                }
+              </div>
+            } @else {
+              <span class="u-text-muted">無</span>
+            }
+          </dd>
+        </div>
+        <div
+          title="雙擊編輯協作者"
+          (dblclick)="beginFieldEdit('collaborators', $event)"
+        >
+          <dt>協作者</dt>
+          <dd>
+            @if (editingField() === "collaborators") {
+              <noah-suggest-menu
+                class="u-w-full"
+                variant="control"
+                icon="person"
+                multiple
+                searchable
+                [options]="assignableMemberOptions()"
+                [values]="collaborators"
+                placeholder="新增協作者"
+                searchPlaceholder="搜尋成員"
+                (valuesChange)="updateCollaboratorsField($event)"
+                (dblclick)="$event.stopPropagation()"
+              />
+            } @else if (collaborators.length) {
+              <div class="u-flex u-flex-wrap u-items-center u-gap-xs">
+                @for (person of collaborators; track person) {
+                  <span class="status-tag" data-tone="neutral">{{
+                    person
+                  }}</span>
+                }
+              </div>
+            } @else {
+              <span class="u-text-muted">無</span>
+            }
+          </dd>
+        </div>
+      </div>
+
+      <section
+        class="u-grid u-gap-sm"
+        aria-labelledby="editor-description-title"
+      >
+        <h3 id="editor-description-title" class="u-m-0 u-text-lg">說明</h3>
+        @if (editingField() === "description") {
+          <div class="u-grid u-gap-sm">
+            <noah-input
+              [multiline]="true"
+              rows="5"
+              [value]="description"
+              (input)="updateDescription($event)"
+            />
+            <div class="u-flex u-gap-sm">
+              <noah-button
+                size="small"
+                message="儲存"
+                (click)="commitFieldEdit()"
+              />
+              <noah-button
+                size="small"
+                variant="secondary"
+                message="取消"
+                (click)="cancelFieldEdit()"
+              />
+            </div>
+          </div>
+        } @else {
+          <p
+            class="u-m-0 u-text-md u-break-anywhere u-text-secondary"
+            [class.u-text-muted]="!description.trim()"
+            title="雙擊編輯說明"
+            (dblclick)="beginFieldEdit('description', $event)"
+          >
+            {{ description.trim() || "尚無說明" }}
+          </p>
+        }
+
+        @if (editorImageAttachments().length) {
+          <div class="u-flex u-flex-wrap u-gap-sm">
+            @for (image of editorImageAttachments(); track image) {
+              <div class="u-grid u-gap-xs">
+                <img
+                  class="u-h-40 u-rounded u-object-cover u-block u-border"
+                  [src]="attachmentPreviewUrl(image)"
+                  [alt]="image"
+                  width="240"
+                  height="160"
+                />
+                <button
+                  type="button"
+                  class="u-text-sm u-text-muted u-hover-text-danger u-text-start"
+                  [attr.aria-label]="'移除圖片 ' + image"
+                  (click)="removeEditorAttachment(image)"
+                >
+                  移除
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        <button
+          type="button"
+          class="u-flex u-w-full u-flex-col u-items-center u-justify-center u-gap-xs u-rounded u-border u-bg-muted u-p-lg u-cursor-pointer u-hover-bg-hover"
+          (click)="openImageUploadDialog()"
+        >
+          <span class="u-text-sm u-text-brand">加入圖片</span>
+          <span class="u-text-xs u-text-muted">點擊後可貼上或選擇檔案</span>
+        </button>
+      </section>
+
+      @if (editorOpen() && editorWorkItem(); as item) {
+        <app-work-item-subtasks
+          [item]="item"
+          [assignableMemberOptions]="assignableMemberOptions()"
+          [formatDueDate]="formatSubtaskDueDate"
+          (subtaskAction)="saveSubtaskAction($event)"
+        />
+      }
+
+      @if (editorOpen() && editorWorkItem(); as item) {
+        <app-work-item-discussion
+          [item]="item"
+          [createdDateLabel]="createdAtLabel(item.createdAt)"
+          [assignableMemberOptions]="assignableMemberOptions()"
+          (commentSubmitted)="saveDiscussionComment($event)"
+        />
+      }
+    </div>
+  } @else {
+    <form
+      id="roadmap-task-form"
+      class="u-grid u-gap-md"
+      (submit)="submitTask($event)"
+    >
+      <noah-input
+        label="工作單名稱"
+        required
+        [value]="name"
+        [invalid]="!!nameError"
+        [errorMessage]="nameError"
+        (input)="updateName($event)"
+      />
+      <noah-input
+        label="說明"
+        [multiline]="true"
+        rows="3"
+        [value]="description"
+        (input)="updateDescription($event)"
+      />
+      <div class="u-form-grid">
+        <noah-select
+          label="工作流"
+          [options]="placementOptions()"
+          [value]="placementValue"
+          (valueChange)="changePlacement($event)"
+        />
+        <noah-select
+          label="狀態"
+          [options]="statusOptions"
+          [value]="status"
+          (valueChange)="changeStatus($event)"
+        />
+        <noah-date-picker
+          label="截止日"
+          emptyLabel="未設定"
+          [value]="dueDate"
+          (valueChange)="dueDate = $event"
+        />
+      </div>
+      <div class="u-form-grid">
+        <div class="u-grid u-gap-xs">
+          <span class="u-text-sm u-text-secondary">負責人</span>
+          <noah-suggest-menu
+            class="u-w-full"
+            variant="control"
+            icon="person"
+            multiple
+            searchable
+            [options]="assigneePickerOptions()"
+            [values]="assigneeIds"
+            placeholder="未指派"
+            searchPlaceholder="搜尋成員"
+            (valuesChange)="updateCreateAssignees($event)"
+          />
+        </div>
+        <div class="u-grid u-gap-xs">
+          <span class="u-text-sm u-text-secondary">協作者</span>
+          <noah-suggest-menu
+            class="u-w-full"
+            variant="control"
+            icon="person"
+            multiple
+            searchable
+            [options]="assignableMemberOptions()"
+            [values]="collaborators"
+            placeholder="新增協作者"
+            searchPlaceholder="搜尋成員"
+            (valuesChange)="collaborators = $event"
+          />
+        </div>
+        <div class="u-grid u-gap-xs">
+          <span class="u-text-sm u-text-secondary">標籤</span>
+          <div class="u-flex u-flex-wrap u-items-center u-gap-xs">
+            @for (tag of tags; track tag) {
+              <span class="status-tag" [attr.data-tone]="tagTone(tag)">
+                <button
+                  type="button"
+                  data-tag-tone-trigger
+                  [attr.aria-label]="'調整標籤顏色 ' + tag"
+                  [attr.aria-expanded]="
+                    tagToneMenuOpen() && editingTagName() === tag
+                  "
+                  (click)="openTagToneMenu(tag, $event)"
+                >
+                  {{ tag }}
+                </button>
+                <button
+                  type="button"
+                  [attr.aria-label]="'移除標籤 ' + tag"
+                  (click)="removeDraftTag(tag)"
+                >
+                  ×
+                </button>
+              </span>
+            }
+            <noah-suggest-menu
+              variant="tag"
+              iconOnly
+              triggerLabel="新增標籤"
+              placeholder="搜尋或建立標籤"
+              createLabel="建立"
+              searchable
+              creatable
+              [options]="availableDraftTagOptions()"
+              (valueChange)="addDraftTag($event)"
+            />
+          </div>
+        </div>
+      </div>
+      <noah-file-upload
+        label="圖片"
+        title="新增圖片"
+        hint="可選擇檔案，或直接貼上圖片"
+        accept="image/*"
+        multiple
+        [files]="editorUploadFiles()"
+        (filesSelected)="addEditorImages($event)"
+        (remove)="removeEditorAttachmentAt($event)"
+      />
+    </form>
+  }
+  <ng-container ngProjectAs="[noahDialogActions]">
+    @if (!editingId()) {
+      <noah-button
+        type="submit"
+        form="roadmap-task-form"
+        message="建立工作單"
+      />
+      <noah-button variant="secondary" message="取消" (click)="closeEditor()" />
+    }
+  </ng-container>
+</noah-dialog>
+
+<app-work-item-image-upload
+  [imageUploadOpen]="imageUploadOpen()"
+  [imageUploadDraft]="imageUploadDraft()"
+  [previewUrl]="imageUploadPreview()"
+  (closed)="closeImageUploadDialog()"
+  (filesSelected)="stageImageUploadFiles($event)"
+  (removed)="removeStagedImageUpload($event)"
+  (completed)="commitImageUploadDialog()"
+/>

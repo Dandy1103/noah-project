@@ -1,0 +1,41 @@
+<noah-dialog
+  [open]="imageUploadOpen()"
+  size="medium"
+  title="加入圖片"
+  eyebrow="說明"
+  closeLabel="關閉"
+  (closed)="closed.emit()"
+>
+  <div class="u-grid u-gap-md">
+    <p class="u-m-0 u-text-sm u-text-secondary">
+      貼上或選擇一張圖片後，按 Enter 或完成即可加入說明。
+    </p>
+    @if (imageUploadDraft()[0]; as draft) {
+      <div class="u-grid u-gap-xs">
+        <img
+          class="u-mx-auto u-block u-h-auto u-max-h-60 u-max-w-full u-rounded u-border"
+          [src]="previewUrl()"
+          [alt]="draft.name"
+        />
+        <button
+          type="button"
+          class="u-text-sm u-text-muted u-hover-text-danger u-text-start"
+          [attr.aria-label]="'移除圖片 ' + draft.name"
+          (click)="removed.emit(0)"
+        >
+          移除
+        </button>
+      </div>
+    } @else {
+      <noah-file-upload
+        title="貼上或選擇圖片"
+        hint="可直接 Cmd/Ctrl+V 貼上，或選擇一張"
+        accept="image/*"
+        [multiple]="false"
+        [files]="[]"
+        (filesSelected)="filesSelected.emit($event)"
+      />
+    }
+  </div>
+  <noah-button noahDialogActions message="完成" (click)="completed.emit()" />
+</noah-dialog>
