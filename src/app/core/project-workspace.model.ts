@@ -1,5 +1,5 @@
-export type WorkStatus = 'todo' | 'doing' | 'done';
-export type BoardGroupBy = 'waterway' | 'status' | 'epic' | 'assignee';
+export type WorkStatus = "todo" | "doing" | "done";
+export type BoardGroupBy = "waterway" | "status" | "epic" | "assignee";
 
 export interface ProjectSummary {
   id: string;
@@ -8,7 +8,7 @@ export interface ProjectSummary {
   code: string;
   description: string;
   isPinned: boolean;
-  status: 'ACTIVE' | 'ARCHIVED' | 'INACTIVE';
+  status: "ACTIVE" | "ARCHIVED" | "INACTIVE";
 }
 
 export interface CreateProjectDraft {
@@ -17,8 +17,8 @@ export interface CreateProjectDraft {
   description: string;
   startDate: string;
   endDate: string;
-  templateId: 'standard-kanban' | 'blank';
-  members: { userId: string; role: 'MEMBER' }[];
+  templateId: "standard-kanban" | "blank";
+  members: { userId: string; role: "MEMBER" }[];
 }
 
 export interface RoadmapTaskDraft {
@@ -35,8 +35,8 @@ export interface RoadmapTaskDraft {
   tags: string[];
 }
 
-export type SprintKind = 'sprint' | 'backlog';
-export type SprintPhase = 'planned' | 'active' | 'closed' | 'backlog';
+export type SprintKind = "sprint" | "backlog";
+export type SprintPhase = "planned" | "active" | "closed" | "backlog";
 
 export interface ProjectSprint {
   id: string;
@@ -118,58 +118,59 @@ export interface WorkItem {
   history: WorkTimelineEntry[];
 }
 
-export type WorkflowTone = 'brand' | 'info' | 'success' | 'warning' | 'danger' | 'neutral';
+export type WorkflowTone =
+  "brand" | "info" | "success" | "warning" | "danger" | "neutral";
 export type WorkTagTone =
-  | 'red'
-  | 'orange'
-  | 'yellow'
-  | 'green'
-  | 'blue'
-  | 'indigo'
-  | 'purple'
-  | 'lavender'
-  | 'pink';
+  | "red"
+  | "orange"
+  | "yellow"
+  | "green"
+  | "blue"
+  | "indigo"
+  | "purple"
+  | "lavender"
+  | "pink";
 
 export const WORKFLOW_TONES: readonly WorkflowTone[] = [
-  'brand',
-  'info',
-  'success',
-  'warning',
-  'danger',
-  'neutral',
+  "brand",
+  "info",
+  "success",
+  "warning",
+  "danger",
+  "neutral",
 ];
 
 export const WORKFLOW_TONE_LABELS: Record<WorkflowTone, string> = {
-  brand: '品牌藍',
-  info: '資訊藍',
-  success: '成功綠',
-  warning: '提醒橘',
-  danger: '警示紅',
-  neutral: '中性灰',
+  brand: "品牌藍",
+  info: "資訊藍",
+  success: "成功綠",
+  warning: "提醒橘",
+  danger: "警示紅",
+  neutral: "中性灰",
 };
 
 export const WORK_TAG_TONES: readonly WorkTagTone[] = [
-  'red',
-  'orange',
-  'yellow',
-  'green',
-  'blue',
-  'indigo',
-  'purple',
-  'lavender',
-  'pink',
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "blue",
+  "indigo",
+  "purple",
+  "lavender",
+  "pink",
 ];
 
 export const WORK_TAG_TONE_LABELS: Record<WorkTagTone, string> = {
-  red: '紅',
-  orange: '橙',
-  yellow: '黃',
-  green: '綠',
-  blue: '藍',
-  indigo: '靛',
-  purple: '紫',
-  lavender: '粉紫',
-  pink: '粉紅',
+  red: "紅",
+  orange: "橙",
+  yellow: "黃",
+  green: "綠",
+  blue: "藍",
+  indigo: "靛",
+  purple: "紫",
+  lavender: "粉紫",
+  pink: "粉紅",
 };
 
 export interface ProjectWorkflow {
@@ -213,5 +214,5 @@ export interface ProjectBoardSnapshot {
 
 export type ProjectBoardSave = Omit<
   ProjectBoardSnapshot,
-  'currentUserName' | 'currentUserEmployeeNumber' | 'members'
+  "currentUserName" | "currentUserEmployeeNumber" | "members"
 >;

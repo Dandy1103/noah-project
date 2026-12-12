@@ -8,7 +8,8 @@
       label="篩選專案"
       [options]="projectOptions()"
       [value]="projectFilter()"
-      (valueChange)="changeProjectFilter($event)" />
+      (valueChange)="changeProjectFilter($event)"
+    />
   </header>
 
   @if (error()) {
@@ -16,12 +17,16 @@
   }
 
   @if (loading()) {
-    <p class="u-border u-rounded u-p-xl u-text-center u-text-secondary">載入中⋯</p>
+    <p class="u-border u-rounded u-p-xl u-text-center u-text-secondary">
+      載入中⋯
+    </p>
   } @else {
     <div class="u-grid u-gap-md">
       @for (group of groups(); track group.key) {
         <section class="u-grid u-gap-sm" [attr.aria-label]="group.title">
-          <header class="u-flex u-flex-wrap u-items-baseline u-justify-between u-gap-sm">
+          <header
+            class="u-flex u-flex-wrap u-items-baseline u-justify-between u-gap-sm"
+          >
             <h3 class="u-text-lg">{{ group.title }}</h3>
             <span class="u-text-sm u-text-secondary">{{ group.meta }}</span>
           </header>
@@ -30,17 +35,26 @@
             <button
               type="button"
               class="u-grid u-gap-sm u-w-full u-text-start u-border u-rounded u-p-md u-bg-surface"
-              (click)="openWorkItem(item)">
-              <span class="u-flex u-flex-wrap u-items-center u-justify-between u-gap-sm">
+              (click)="openWorkItem(item)"
+            >
+              <span
+                class="u-flex u-flex-wrap u-items-center u-justify-between u-gap-sm"
+              >
                 <span class="u-font-semibold">{{ item.name }}</span>
                 <span class="u-flex u-items-center u-gap-xs">
                   @if (isOverdue(item)) {
                     <span class="status-tag" data-tone="danger">逾期</span>
                   }
-                  <span class="status-tag" [attr.data-tone]="statusTone(item.status)">{{ statusLabel(item.status) }}</span>
+                  <span
+                    class="status-tag"
+                    [attr.data-tone]="statusTone(item.status)"
+                    >{{ statusLabel(item.status) }}</span
+                  >
                 </span>
               </span>
-              <span class="u-flex u-flex-wrap u-gap-sm u-text-sm u-text-secondary">
+              <span
+                class="u-flex u-flex-wrap u-gap-sm u-text-sm u-text-secondary"
+              >
                 <span>{{ item.epic }}</span>
                 @if (item.dueDate) {
                   <span>截止 {{ item.dueDate }}</span>
@@ -55,7 +69,9 @@
           }
         </section>
       } @empty {
-        <p class="u-border u-rounded u-p-xl u-text-center u-text-secondary">尚無符合條件的工作單。</p>
+        <p class="u-border u-rounded u-p-xl u-text-center u-text-secondary">
+          尚無符合條件的工作單。
+        </p>
       }
     </div>
   }

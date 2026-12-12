@@ -8,19 +8,29 @@
   </header>
 
   <div class="u-bar-grid" aria-label="個人專案摘要">
-    <article class="noah-panel u-grid u-gap-xs u-p-lg u-rounded-lg u-bg-white u-border-strong u-shadow-sm">
+    <article
+      class="noah-panel u-grid u-gap-xs u-p-lg u-rounded-lg u-bg-white u-border-strong u-shadow-sm"
+    >
       <p class="u-text-sm u-text-secondary">進行中專案</p>
       <strong class="u-text-xl">{{ portfolio.summary().activeCount }}</strong>
     </article>
-    <article class="noah-panel u-grid u-gap-xs u-p-lg u-rounded-lg u-bg-white u-border-strong u-shadow-sm">
+    <article
+      class="noah-panel u-grid u-gap-xs u-p-lg u-rounded-lg u-bg-white u-border-strong u-shadow-sm"
+    >
       <p class="u-text-sm u-text-secondary">已結案／歷史專案</p>
       <strong class="u-text-xl">{{ portfolio.summary().archivedCount }}</strong>
     </article>
-    <article class="noah-panel u-grid u-gap-xs u-p-lg u-rounded-lg u-bg-white u-border-strong u-shadow-sm">
+    <article
+      class="noah-panel u-grid u-gap-xs u-p-lg u-rounded-lg u-bg-white u-border-strong u-shadow-sm"
+    >
       <p class="u-text-sm u-text-secondary">我的待辦任務</p>
-      <strong class="u-text-xl">{{ portfolio.summary().myTotalPendingTasks }}</strong>
+      <strong class="u-text-xl">{{
+        portfolio.summary().myTotalPendingTasks
+      }}</strong>
     </article>
-    <article class="noah-panel u-grid u-gap-xs u-p-lg u-rounded-lg u-bg-white u-border-strong u-shadow-sm">
+    <article
+      class="noah-panel u-grid u-gap-xs u-p-lg u-rounded-lg u-bg-white u-border-strong u-shadow-sm"
+    >
       <p class="u-text-sm u-text-secondary">最長投入專案</p>
       @if (portfolio.summary().longestProject; as longest) {
         <strong>{{ longest.name }} · {{ longest.durationDays }} 天</strong>
@@ -31,7 +41,11 @@
   </div>
 
   <div class="u-flex u-flex-wrap u-items-center u-justify-between u-gap-md">
-    <div class="u-flex u-flex-wrap u-gap-sm" role="tablist" aria-label="專案狀態">
+    <div
+      class="u-flex u-flex-wrap u-gap-sm"
+      role="tablist"
+      aria-label="專案狀態"
+    >
       <noah-button
         class="u-nowrap"
         role="tab"
@@ -39,21 +53,24 @@
         [variant]="portfolio.status() === 'ACTIVE' ? 'primary' : 'secondary'"
         [ariaPressed]="portfolio.status() === 'ACTIVE'"
         message="進行中"
-        (click)="setStatus('ACTIVE')" />
+        (click)="setStatus('ACTIVE')"
+      />
       <noah-button
         role="tab"
         size="small"
         [variant]="portfolio.status() === 'ARCHIVED' ? 'primary' : 'secondary'"
         [ariaPressed]="portfolio.status() === 'ARCHIVED'"
         message="已結案專案"
-        (click)="setStatus('ARCHIVED')" />
+        (click)="setStatus('ARCHIVED')"
+      />
       <noah-button
         role="tab"
         size="small"
         [variant]="portfolio.status() === 'ALL' ? 'primary' : 'secondary'"
         [ariaPressed]="portfolio.status() === 'ALL'"
         message="全部專案"
-        (click)="setStatus('ALL')" />
+        (click)="setStatus('ALL')"
+      />
     </div>
     <div class="u-flex u-gap-sm" role="group" aria-label="檢視模式">
       <noah-button
@@ -61,13 +78,15 @@
         [variant]="portfolio.view() === 'GRID' ? 'primary' : 'secondary'"
         [ariaPressed]="portfolio.view() === 'GRID'"
         message="卡片"
-        (click)="portfolio.setView('GRID')" />
+        (click)="portfolio.setView('GRID')"
+      />
       <noah-button
         size="small"
         [variant]="portfolio.view() === 'TABLE' ? 'primary' : 'secondary'"
         [ariaPressed]="portfolio.view() === 'TABLE'"
         message="列表"
-        (click)="portfolio.setView('TABLE')" />
+        (click)="portfolio.setView('TABLE')"
+      />
     </div>
   </div>
 
@@ -78,22 +97,30 @@
       label="搜尋專案"
       placeholder="專案名稱或 Slug"
       [value]="portfolio.keyword()"
-      (input)="updateKeyword($event)" />
+      (input)="updateKeyword($event)"
+    />
     <noah-select
       class="u-col-span-3"
       label="排序依據"
       [options]="sortOptions"
       [value]="portfolio.sortBy()"
-      (valueChange)="updateSort($event)" />
+      (valueChange)="updateSort($event)"
+    />
   </div>
 
   @if (portfolio.loading()) {
-    <p class="noah-panel u-text-center u-text-secondary" role="status">讀取專案中…</p>
+    <p class="noah-panel u-text-center u-text-secondary" role="status">
+      讀取專案中…
+    </p>
   } @else if (portfolio.error()) {
-    <p class="noah-panel u-text-center u-text-danger" role="alert">{{ portfolio.error() }}</p>
+    <p class="noah-panel u-text-center u-text-danger" role="alert">
+      {{ portfolio.error() }}
+    </p>
   } @else if (portfolio.items().length === 0) {
-    <p class="noah-panel u-text-center u-text-secondary">沒有符合條件的專案。</p>
-  } @else if (portfolio.view() === 'GRID') {
+    <p class="noah-panel u-text-center u-text-secondary">
+      沒有符合條件的專案。
+    </p>
+  } @else if (portfolio.view() === "GRID") {
     <div class="u-bar-grid" aria-label="專案卡片">
       @for (project of portfolio.items(); track project.id) {
         <article
@@ -102,10 +129,13 @@
           tabindex="0"
           [attr.aria-label]="'開啟專案 ' + project.name"
           (click)="openProject(project)"
-          (keydown)="handleProjectKeydown($event, project)">
+          (keydown)="handleProjectKeydown($event, project)"
+        >
           <header class="u-flex u-items-start u-justify-between u-gap-sm">
             <div class="u-min-w-0">
-              <h3 class="u-truncate" [title]="project.name">{{ project.name }}</h3>
+              <h3 class="u-truncate" [title]="project.name">
+                {{ project.name }}
+              </h3>
               <p class="u-text-sm u-text-secondary">{{ project.slug }}</p>
             </div>
             <noah-button
@@ -113,12 +143,21 @@
               variant="secondary"
               [message]="project.isPinned ? '取消置頂' : '置頂'"
               [ariaPressed]="project.isPinned"
-              (click)="toggleProjectPin($event, project)" />
+              (click)="toggleProjectPin($event, project)"
+            />
           </header>
-          <p class="u-min-h-44 u-text-sm u-text-secondary u-line-clamp-2">{{ project.description || '尚無專案簡介' }}</p>
+          <p class="u-min-h-44 u-text-sm u-text-secondary u-line-clamp-2">
+            {{ project.description || "尚無專案簡介" }}
+          </p>
           <div class="u-flex u-flex-wrap u-gap-xs">
-            <span class="status-tag" [attr.data-tone]="projectStatusTone(project)">{{ projectStatusLabel(project) }}</span>
-            <span class="status-tag" data-tone="info">{{ project.myRole }}</span>
+            <span
+              class="status-tag"
+              [attr.data-tone]="projectStatusTone(project)"
+              >{{ projectStatusLabel(project) }}</span
+            >
+            <span class="status-tag" data-tone="info">{{
+              project.myRole
+            }}</span>
           </div>
           <p class="u-text-sm">{{ participationLabel(project) }}</p>
           <div class="u-grid u-gap-xs">
@@ -130,11 +169,18 @@
               class="u-w-full u-bg-muted"
               [value]="project.taskStats.completed"
               [max]="project.taskStats.total || 1"
-              [attr.aria-label]="project.taskStats.total ? '任務完成率 ' + project.taskStats.completionRate + '%' : '尚無任務，完成率 0%'">
+              [attr.aria-label]="
+                project.taskStats.total
+                  ? '任務完成率 ' + project.taskStats.completionRate + '%'
+                  : '尚無任務，完成率 0%'
+              "
+            >
               {{ project.taskStats.completionRate }}%
             </progress>
           </div>
-          <footer class="u-flex u-flex-wrap u-justify-between u-gap-sm u-text-sm u-text-secondary">
+          <footer
+            class="u-flex u-flex-wrap u-justify-between u-gap-sm u-text-sm u-text-secondary"
+          >
             <span>{{ project.memberCount }} 位成員</span>
             <strong>我的待辦：{{ project.taskStats.myPending }} 筆</strong>
           </footer>
@@ -150,13 +196,36 @@
             class="u-cursor-pointer"
             tabindex="0"
             (click)="openProject(project)"
-            (keydown)="handleProjectKeydown($event, project)">
-            <td><strong>{{ project.name }}</strong><span class="u-block u-text-sm u-text-secondary">{{ project.slug }}</span></td>
-            <td><span class="status-tag" [attr.data-tone]="projectStatusTone(project)">{{ projectStatusLabel(project) }}</span> <span class="status-tag" data-tone="info">{{ project.myRole }}</span></td>
+            (keydown)="handleProjectKeydown($event, project)"
+          >
+            <td>
+              <strong>{{ project.name }}</strong
+              ><span class="u-block u-text-sm u-text-secondary">{{
+                project.slug
+              }}</span>
+            </td>
+            <td>
+              <span
+                class="status-tag"
+                [attr.data-tone]="projectStatusTone(project)"
+                >{{ projectStatusLabel(project) }}</span
+              >
+              <span class="status-tag" data-tone="info">{{
+                project.myRole
+              }}</span>
+            </td>
             <td>{{ participationLabel(project) }}</td>
             <td>{{ taskProgressLabel(project) }}</td>
             <td>{{ project.taskStats.myPending }} 筆</td>
-            <td><noah-button size="small" variant="secondary" [message]="project.isPinned ? '取消' : '置頂'" [ariaPressed]="project.isPinned" (click)="toggleProjectPin($event, project)" /></td>
+            <td>
+              <noah-button
+                size="small"
+                variant="secondary"
+                [message]="project.isPinned ? '取消' : '置頂'"
+                [ariaPressed]="project.isPinned"
+                (click)="toggleProjectPin($event, project)"
+              />
+            </td>
           </tr>
         }
       </tbody>
@@ -170,4 +239,5 @@
   [apiError]="createProjectError()"
   [memberOptions]="portfolio.memberOptions()"
   (closed)="closeCreateProject()"
-  (projectCreated)="createProject($event)" />
+  (projectCreated)="createProject($event)"
+/>

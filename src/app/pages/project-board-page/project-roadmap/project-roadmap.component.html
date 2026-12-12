@@ -1,31 +1,44 @@
 <section aria-labelledby="board-title">
   <h2 id="board-title" class="u-sr-only">工作看板</h2>
 
-  <form class="u-bar-grid u-items-end u-mb-md" aria-label="工作看板篩選" (submit)="applyBoardSearch($event)">
+  <form
+    class="u-bar-grid u-items-end u-mb-md"
+    aria-label="工作看板篩選"
+    (submit)="applyBoardSearch($event)"
+  >
     <noah-input
       class="u-col-span-2"
       type="search"
       label="搜尋工作單"
       placeholder="搜尋名稱、說明或類別"
       [value]="queryDraft()"
-      (input)="updateQueryDraft($event)" />
+      (input)="updateQueryDraft($event)"
+    />
     <noah-select
       class="u-col-span-2"
       label="專案成員"
       emptyLabel="所有成員"
       [options]="memberOptions()"
       [value]="memberDraft()"
-      (valueChange)="memberDraft.set($event)" />
+      (valueChange)="memberDraft.set($event)"
+    />
     <noah-select
       class="u-col-span-2"
       label="類別"
       emptyLabel="所有類別"
       [options]="categoryOptions()"
       [value]="categoryDraft()"
-      (valueChange)="categoryDraft.set($event)" />
+      (valueChange)="categoryDraft.set($event)"
+    />
     <div class="u-col-span-3 u-flex u-items-center u-gap-sm">
       <noah-button class="u-flex-1" type="submit" message="搜尋" />
-      <noah-button class="u-flex-1" type="button" variant="secondary" message="清除" (click)="clearBoardSearch()" />
+      <noah-button
+        class="u-flex-1"
+        type="button"
+        variant="secondary"
+        message="清除"
+        (click)="clearBoardSearch()"
+      />
     </div>
   </form>
 
@@ -36,24 +49,45 @@
       emptyLabel="依工作流"
       [options]="sortOptions"
       [value]="boardSort()"
-      (valueChange)="changeBoardSort($event)" />
+      (valueChange)="changeBoardSort($event)"
+    />
     @if (!readOnly()) {
       <noah-button message="+ 建立工作流" (click)="openCreateWorkflow()" />
     }
   </div>
 
-  <div class="u-board-grid" [attr.aria-label]="boardSort() === 'member' ? '成員欄位' : boardSort() === 'tag' ? '標籤欄位' : '工作流欄位'">
+  <div
+    class="u-board-grid"
+    [attr.aria-label]="
+      boardSort() === 'member'
+        ? '成員欄位'
+        : boardSort() === 'tag'
+          ? '標籤欄位'
+          : '工作流欄位'
+    "
+  >
     @for (group of groups(); track group.id) {
       <section
         [class]="laneShellClass(group.tone, group.completed)"
-        [attr.aria-label]="group.completed ? group.label + '（已完成）' : group.label"
+        [attr.aria-label]="
+          group.completed ? group.label + '（已完成）' : group.label
+        "
         (dragenter)="canDragCards() && enterLane($event, group.id)"
         (dragover)="canDragCards() && allowDrop($event, group.id)"
-        (drop)="canDragCards() && dropTask($event, group.id)">
+        (drop)="canDragCards() && dropTask($event, group.id)"
+      >
         <header class="u-flex u-items-center u-gap-sm u-py-sm u-min-h-0">
           <span [class]="laneDotClass(group.tone)" aria-hidden="true"></span>
-          <h3 class="u-flex-1 u-min-w-0 u-m-0 u-text-md u-font-semibold u-text-primary u-truncate u-leading-none">{{ group.label }}</h3>
-          <span class="u-count" [attr.aria-label]="laneProgressLabel(group.items)">{{ laneProgressCount(group.items) }}</span>
+          <h3
+            class="u-flex-1 u-min-w-0 u-m-0 u-text-md u-font-semibold u-text-primary u-truncate u-leading-none"
+          >
+            {{ group.label }}
+          </h3>
+          <span
+            class="u-count"
+            [attr.aria-label]="laneProgressLabel(group.items)"
+            >{{ laneProgressCount(group.items) }}</span
+          >
           @if (group.editable && !readOnly()) {
             <noah-icon-button
               [class]="laneIconClass(group.tone)"
@@ -61,14 +95,16 @@
               size="compact"
               [label]="'編輯水道 ' + group.label"
               variant="inherit"
-              (click)="openLaneEditor(group)" />
+              (click)="openLaneEditor(group)"
+            />
             <noah-icon-button
               [class]="laneIconClass(group.tone)"
               icon="delete"
               size="compact"
               [label]="'刪除水道 ' + group.label"
               variant="inherit"
-              (click)="deleteLane(group)" />
+              (click)="deleteLane(group)"
+            />
           }
           @if (!readOnly()) {
             <noah-icon-button
@@ -77,11 +113,18 @@
               size="compact"
               label="新增工作單"
               variant="inherit"
-              (click)="openNewTask(group.id)" />
+              (click)="openNewTask(group.id)"
+            />
           }
         </header>
 
-        <div [class]="group.items.length ? 'u-flex u-flex-1 u-flex-col u-gap-sm' : 'u-flex u-flex-col u-gap-sm'">
+        <div
+          [class]="
+            group.items.length
+              ? 'u-flex u-flex-1 u-flex-col u-gap-sm'
+              : 'u-flex u-flex-col u-gap-sm'
+          "
+        >
           @for (item of group.items; track item.id) {
             <article
               [class]="cardClass(item)"
@@ -89,12 +132,14 @@
               [attr.aria-label]="'開啟工作單 ' + item.key + ' ' + item.name"
               (click)="openCard(item, $event)"
               (dragstart)="startDragging($event, item.id, group.id)"
-              (dragend)="endDragging()">
+              (dragend)="endDragging()"
+            >
               <div class="u-grid u-gap-sm">
                 <div
                   class="u-flex u-items-start u-gap-sm"
                   (mousedown)="stopCardAction($event)"
-                  (dragstart)="stopCardAction($event)">
+                  (dragstart)="stopCardAction($event)"
+                >
                   <label class="u-check-hit" data-card-action>
                     <span class="u-sr-only">標記完成 {{ item.name }}</span>
                     <input
@@ -102,11 +147,19 @@
                       type="checkbox"
                       [disabled]="readOnly()"
                       [checked]="item.status === 'done'"
-                      (change)="toggleCardDone(item.id, $any($event.target).checked, $event)" />
+                      (change)="
+                        toggleCardDone(
+                          item.id,
+                          $any($event.target).checked,
+                          $event
+                        )
+                      "
+                    />
                   </label>
                   <span
                     [class]="titleClass(item.status)"
-                    [attr.title]="item.name">
+                    [attr.title]="item.name"
+                  >
                     {{ item.name }}
                   </span>
                   @if (!readOnly()) {
@@ -114,7 +167,8 @@
                       type="button"
                       class="u-shrink-0 u-text-muted u-hover-text-danger"
                       [attr.aria-label]="'刪除工作單 ' + item.name"
-                      (click)="deleteCard(item)">
+                      (click)="deleteCard(item)"
+                    >
                       ×
                     </button>
                   }
@@ -123,24 +177,33 @@
                 <div
                   class="u-flex u-flex-wrap u-items-center u-gap-xs"
                   (mousedown)="stopCardAction($event)"
-                  (dragstart)="stopCardAction($event)">
+                  (dragstart)="stopCardAction($event)"
+                >
                   @for (tag of item.tags; track tag) {
                     @if (readOnly()) {
-                      <span class="status-tag" [attr.data-tone]="tagTone(tag)">{{ tag }}</span>
+                      <span
+                        class="status-tag"
+                        [attr.data-tone]="tagTone(tag)"
+                        >{{ tag }}</span
+                      >
                     } @else {
                       <span class="status-tag" [attr.data-tone]="tagTone(tag)">
                         <button
                           type="button"
                           data-tag-tone-trigger
                           [attr.aria-label]="'調整標籤顏色 ' + tag"
-                          [attr.aria-expanded]="tagToneMenuOpen() && editingTagName() === tag"
-                          (click)="openTagToneMenu(tag, $event)">
+                          [attr.aria-expanded]="
+                            tagToneMenuOpen() && editingTagName() === tag
+                          "
+                          (click)="openTagToneMenu(tag, $event)"
+                        >
                           {{ tag }}
                         </button>
                         <button
                           type="button"
                           [attr.aria-label]="'移除標籤 ' + tag"
-                          (click)="removeCardTag(item.id, tag)">
+                          (click)="removeCardTag(item.id, tag)"
+                        >
                           ×
                         </button>
                       </span>
@@ -157,54 +220,128 @@
                       searchable
                       creatable
                       [options]="availableTagOptions(item)"
-                      (valueChange)="addCardTag(item.id, $event)" />
+                      (valueChange)="addCardTag(item.id, $event)"
+                    />
                   }
                 </div>
               </div>
 
               @if (previewUrl(item); as url) {
-                <div class="u-block u-w-full u-aspect-video u-max-h-36 u-rounded u-bg-selected u-overflow-hidden">
+                <div
+                  class="u-block u-w-full u-aspect-video u-max-h-36 u-rounded u-bg-selected u-overflow-hidden"
+                >
                   <img
                     class="u-w-full u-h-full u-object-cover"
                     [src]="url"
                     alt=""
                     width="640"
                     height="360"
-                    loading="lazy" />
+                    loading="lazy"
+                  />
                 </div>
               }
 
-              <div class="u-flex u-items-center u-gap-md u-text-sm u-text-muted u-tabular-nums">
+              <div
+                class="u-flex u-items-center u-gap-md u-text-sm u-text-muted u-tabular-nums"
+              >
                 <button
                   type="button"
                   data-subtask-menu-trigger
-                  [class]="'u-inline-flex u-items-center u-gap-xs ' + laneHoverTextClass(group.tone)"
-                  [attr.aria-label]="'子工作 ' + completedSubtaskCount(item) + '/' + item.subtasks.length"
-                  [attr.aria-expanded]="subtaskMenuOpen() && subtaskMenuWorkItemId() === item.id"
+                  [class]="
+                    'u-inline-flex u-items-center u-gap-xs ' +
+                    laneHoverTextClass(group.tone)
+                  "
+                  [attr.aria-label]="
+                    '子工作 ' +
+                    completedSubtaskCount(item) +
+                    '/' +
+                    item.subtasks.length
+                  "
+                  [attr.aria-expanded]="
+                    subtaskMenuOpen() && subtaskMenuWorkItemId() === item.id
+                  "
                   [attr.aria-haspopup]="'menu'"
                   (mousedown)="stopCardAction($event)"
                   (dragstart)="stopCardAction($event)"
-                  (click)="openSubtaskMenu(item, $event)">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  (click)="openSubtaskMenu(item, $event)"
+                >
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="M8 7h12M8 12h12M8 17h12" />
                     <path d="M4 7h.01M4 12h.01M4 17h.01" />
                   </svg>
-                  <span>{{ completedSubtaskCount(item) }}/{{ item.subtasks.length }}</span>
+                  <span
+                    >{{ completedSubtaskCount(item) }}/{{
+                      item.subtasks.length
+                    }}</span
+                  >
                 </button>
-                <span class="u-flex u-items-center u-gap-xs" [attr.aria-label]="'討論 ' + item.comments.length">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6A2.5 2.5 0 0 1 16.5 15H10l-4 4v-4.2A2.5 2.5 0 0 1 5 12.5z" />
+                <span
+                  class="u-flex u-items-center u-gap-xs"
+                  [attr.aria-label]="'討論 ' + item.comments.length"
+                >
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6A2.5 2.5 0 0 1 16.5 15H10l-4 4v-4.2A2.5 2.5 0 0 1 5 12.5z"
+                    />
                   </svg>
                   <span>{{ item.comments.length }}</span>
                 </span>
-                <span class="u-flex u-items-center u-gap-xs" [attr.aria-label]="'附件 ' + item.attachments.length">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m15.5 7.5-6.8 6.8a2.4 2.4 0 0 0 3.4 3.4l7.2-7.2a3.8 3.8 0 0 0-5.4-5.4L7 12a1.2 1.2 0 0 0 1.7 1.7l6.4-6.4" />
+                <span
+                  class="u-flex u-items-center u-gap-xs"
+                  [attr.aria-label]="'附件 ' + item.attachments.length"
+                >
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="m15.5 7.5-6.8 6.8a2.4 2.4 0 0 0 3.4 3.4l7.2-7.2a3.8 3.8 0 0 0-5.4-5.4L7 12a1.2 1.2 0 0 0 1.7 1.7l6.4-6.4"
+                    />
                   </svg>
                   <span>{{ item.attachments.length }}</span>
                 </span>
-                <span class="u-ml-auto u-inline-flex u-items-center u-gap-xs u-min-w-0 u-pr-xs" [attr.aria-label]="'建立人 ' + item.createdBy">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <span
+                  class="u-ml-auto u-inline-flex u-items-center u-gap-xs u-min-w-0 u-pr-xs"
+                  [attr.aria-label]="'建立人 ' + item.createdBy"
+                >
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="M12 15H8a4 4 0 0 0-4 4v2" />
                     <path d="M12 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4Z" />
                     <path d="M16.5 12.5 21 17l-2 2-4.5-4.5" />
@@ -215,9 +352,13 @@
               </div>
 
               <div
-                [class]="'u-min-w-0 u-text-sm u-text-muted ' + laneHoverTextClass(group.tone)"
+                [class]="
+                  'u-min-w-0 u-text-sm u-text-muted ' +
+                  laneHoverTextClass(group.tone)
+                "
                 (mousedown)="stopCardAction($event)"
-                (dragstart)="stopCardAction($event)">
+                (dragstart)="stopCardAction($event)"
+              >
                 @if (readOnly()) {
                   <span>{{ assigneeLabel(item.assignees) }}</span>
                 } @else {
@@ -228,19 +369,38 @@
                     multiple
                     searchable
                     [options]="assigneePickerOptions()"
-                    [values]="pendingCardAssignees().get(item.id) ?? item.assigneeIds"
+                    [values]="
+                      pendingCardAssignees().get(item.id) ?? item.assigneeIds
+                    "
                     placeholder="未指派"
                     searchPlaceholder="搜尋成員"
-                    (valuesChange)="changeCardAssignees(item.id, $event)" />
+                    (valuesChange)="changeCardAssignees(item.id, $event)"
+                  />
                 }
               </div>
 
               <div class="u-grid u-gap-xs u-min-w-0 u-text-muted">
                 <p
                   class="u-flex u-flex-wrap u-items-center u-gap-xs u-m-0 u-text-sm"
-                  [attr.aria-label]="'建立日 ' + createdAtLabel(item.createdAt) + '，到期日 ' + dueDateLabel(item.dueDate)">
+                  [attr.aria-label]="
+                    '建立日 ' +
+                    createdAtLabel(item.createdAt) +
+                    '，到期日 ' +
+                    dueDateLabel(item.dueDate)
+                  "
+                >
                   <span class="u-inline-flex u-items-center u-gap-xs u-min-w-0">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
                       <circle cx="12" cy="12" r="8" />
                       <path d="M12 8v4l2.5 2.5" />
                     </svg>
@@ -248,12 +408,26 @@
                   </span>
                   <span aria-hidden="true">~</span>
                   <span
-                    [class]="'u-inline-flex u-items-center u-gap-xs u-min-w-0 ' + laneHoverTextClass(group.tone)"
+                    [class]="
+                      'u-inline-flex u-items-center u-gap-xs u-min-w-0 ' +
+                      laneHoverTextClass(group.tone)
+                    "
                     data-card-action
                     (mousedown)="stopCardAction($event)"
                     (dragstart)="stopCardAction($event)"
-                    (click)="activateDueDatePicker($event)">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    (click)="activateDueDatePicker($event)"
+                  >
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
                       <rect x="3" y="5" width="18" height="16" rx="2" />
                       <path d="M3 9h18M8 3v4M16 3v4" />
                     </svg>
@@ -264,7 +438,8 @@
                         variant="inline"
                         emptyLabel="未設定"
                         [value]="item.dueDate"
-                        (valueChange)="changeCardDueDate(item.id, $event)" />
+                        (valueChange)="changeCardDueDate(item.id, $event)"
+                      />
                     }
                   </span>
                 </p>
@@ -272,14 +447,19 @@
                   <p
                     class="u-m-0 u-text-xs u-break-anywhere"
                     [class.u-text-danger]="isUpdatedWithinHour(item.updatedAt)"
-                    [attr.aria-label]="updateSummary(item) + ' 更新'">
+                    [attr.aria-label]="updateSummary(item) + ' 更新'"
+                  >
                     {{ updateSummary(item) }}
                   </p>
                 </div>
               </div>
             </article>
           } @empty {
-            <p class="u-p-sm u-rounded u-bg-selected u-text-center u-text-sm u-text-muted">無工作單</p>
+            <p
+              class="u-p-sm u-rounded u-bg-selected u-text-center u-text-sm u-text-muted"
+            >
+              無工作單
+            </p>
           }
         </div>
       </section>
@@ -291,8 +471,13 @@
     [title]="editingLaneId() ? '編輯水道' : '建立工作流'"
     eyebrow="工作看板"
     [closeLabel]="editingLaneId() ? '關閉水道編輯視窗' : '關閉建立工作流視窗'"
-    (closed)="closeLaneEditor()">
-    <form id="roadmap-lane-form" class="u-grid u-gap-md" (submit)="submitLane($event)">
+    (closed)="closeLaneEditor()"
+  >
+    <form
+      id="roadmap-lane-form"
+      class="u-grid u-gap-md"
+      (submit)="submitLane($event)"
+    >
       @if (!editingLaneId()) {
         <p class="u-text-secondary">工作流會顯示為看板的直行欄位。</p>
       }
@@ -304,10 +489,15 @@
         [value]="laneName"
         [invalid]="!!laneNameError"
         [errorMessage]="laneNameError"
-        (input)="updateLaneName($event)" />
+        (input)="updateLaneName($event)"
+      />
       <fieldset class="u-grid u-gap-sm u-border-none u-p-0">
         <legend class="u-text-sm u-text-secondary">水道顏色</legend>
-        <div class="u-flex u-flex-wrap u-gap-sm" role="radiogroup" aria-label="水道顏色">
+        <div
+          class="u-flex u-flex-wrap u-gap-sm"
+          role="radiogroup"
+          aria-label="水道顏色"
+        >
           @for (tone of workflowTones; track tone) {
             <button
               type="button"
@@ -315,7 +505,8 @@
               role="radio"
               [attr.aria-checked]="laneTone === tone"
               [attr.aria-label]="workflowToneLabels[tone]"
-              (click)="selectLaneTone(tone)">
+              (click)="selectLaneTone(tone)"
+            >
               <span class="u-sr-only">{{ workflowToneLabels[tone] }}</span>
             </button>
           }
@@ -326,8 +517,14 @@
       noahDialogActions
       type="submit"
       form="roadmap-lane-form"
-      [message]="editingLaneId() ? '儲存水道' : '建立工作流'" />
-    <noah-button noahDialogActions variant="secondary" message="取消" (click)="closeLaneEditor()" />
+      [message]="editingLaneId() ? '儲存水道' : '建立工作流'"
+    />
+    <noah-button
+      noahDialogActions
+      variant="secondary"
+      message="取消"
+      (click)="closeLaneEditor()"
+    />
   </noah-dialog>
 
   <div
@@ -336,7 +533,8 @@
     role="menu"
     hidden
     [attr.aria-hidden]="tagToneMenuOpen() ? null : 'true'"
-    [attr.aria-label]="'選擇標籤顏色 ' + editingTagName()">
+    [attr.aria-label]="'選擇標籤顏色 ' + editingTagName()"
+  >
     @for (tone of tagTones; track tone) {
       <button
         type="button"
@@ -345,7 +543,8 @@
         [attr.data-tone]="tone"
         [attr.aria-checked]="editingTagTone() === tone"
         [attr.aria-label]="tagToneLabels[tone]"
-        (click)="chooseTagTone(tone)">
+        (click)="chooseTagTone(tone)"
+      >
         <span class="u-sr-only">{{ tagToneLabels[tone] }}</span>
       </button>
     }
@@ -357,7 +556,8 @@
     role="menu"
     hidden
     [attr.aria-hidden]="subtaskMenuOpen() ? null : 'true'"
-    aria-label="子工作清單">
+    aria-label="子工作清單"
+  >
     @if (subtaskMenuItems().length === 0) {
       <p class="u-menu-empty">尚無子工作</p>
     } @else {
@@ -370,8 +570,14 @@
                 class="u-check u-shrink-0"
                 [checked]="subtask.done"
                 (change)="toggleSubtaskDone($index, $event)"
-                (click)="$event.stopPropagation()" />
-              <span class="u-min-w-0" [class.u-line-through]="subtask.done" [class.u-text-muted]="subtask.done">{{ subtask.title }}</span>
+                (click)="$event.stopPropagation()"
+              />
+              <span
+                class="u-min-w-0"
+                [class.u-line-through]="subtask.done"
+                [class.u-text-muted]="subtask.done"
+                >{{ subtask.title }}</span
+              >
             </label>
           </li>
         }
@@ -379,582 +585,15 @@
     }
   </div>
 
-  <noah-dialog
-    [open]="editorOpen()"
-    size="large"
-    [layout]="editingId() ? 'panel' : 'center'"
-    [title]="editorTitle()"
-    [eyebrow]="editorEyebrow()"
-    [message]="editorAriaLabel()"
-    [closeLabel]="editorCloseLabel()"
-    (closed)="closeEditor()">
-    @if (editingId()) {
-      <div class="u-grid u-gap-lg">
-        <div class="u-flex u-items-start u-justify-between u-gap-sm">
-          @if (editingField() === 'name') {
-            <div class="u-grid u-min-w-0 u-flex-1 u-gap-sm">
-              <noah-input
-                label="工作單名稱"
-                required
-                [value]="name"
-                [invalid]="!!nameError"
-                [errorMessage]="nameError"
-                (input)="updateName($event)" />
-              <div class="u-flex u-gap-sm">
-                <noah-button size="small" message="儲存" (click)="commitFieldEdit()" />
-                <noah-button size="small" variant="secondary" message="取消" (click)="cancelFieldEdit()" />
-              </div>
-            </div>
-          } @else {
-            <h3
-              class="u-m-0 u-min-w-0 u-flex-1 u-text-lg u-font-semibold"
-              [class.u-line-through]="status === 'done'"
-              [class.u-text-muted]="status === 'done'"
-              title="雙擊編輯名稱"
-              (dblclick)="beginFieldEdit('name', $event)">
-              {{ name }}
-            </h3>
-          }
-          <noah-icon-button icon="delete" size="compact" label="刪除工作單" variant="inherit" (click)="deleteTask()" />
-        </div>
-
-        <div class="noah-description-list noah-description-list--framed noah-description-list--divided">
-          <div>
-            <dt>負責人</dt>
-            <dd>
-              <noah-suggest-menu
-                class="u-w-full"
-                variant="control"
-                icon="person"
-                multiple
-                searchable
-                [options]="assigneePickerOptions()"
-                [values]="assigneeIds"
-                placeholder="未指派"
-                searchPlaceholder="搜尋成員"
-                (valuesChange)="updateAssigneesField($event)" />
-            </dd>
-          </div>
-          <div>
-            <dt>日期</dt>
-            <dd>
-              <div class="u-form-grid">
-                <div class="u-grid u-gap-xs">
-                  <span class="u-text-sm u-text-secondary">建立日期</span>
-                  <span>{{ editorCreatedDateLabel() }}</span>
-                </div>
-                <div
-                  class="u-grid u-gap-xs"
-                  title="雙擊編輯截止日"
-                  (dblclick)="beginFieldEdit('dueDate', $event)">
-                  <span class="u-text-sm u-text-secondary">截止日</span>
-                  @if (editingField() === 'dueDate') {
-                    <noah-date-picker
-                      emptyLabel="未設定"
-                      [value]="dueDate"
-                      (valueChange)="commitSelectField('dueDate', $event)" />
-                  } @else {
-                    <span [class.u-text-muted]="!dueDate.trim()">{{ dueDate.trim() ? editorDueDateLabel() : '未設定' }}</span>
-                  }
-                </div>
-              </div>
-            </dd>
-          </div>
-          <div title="雙擊編輯工作流" (dblclick)="beginFieldEdit('placement', $event)">
-            <dt>工作流</dt>
-            <dd>
-              @if (editingField() === 'placement') {
-                <noah-select
-                  [options]="placementOptions()"
-                  [value]="placementValue"
-                  (valueChange)="commitSelectField('placement', $event)" />
-              } @else {
-                <span class="status-tag" data-tone="info">{{ editorPlacementLabel() }}</span>
-              }
-            </dd>
-          </div>
-          <div title="雙擊編輯專案" (dblclick)="beginFieldEdit('projects', $event)">
-            <dt>專案</dt>
-            <dd>
-              @if (editingField() === 'projects') {
-                <noah-suggest-menu
-                  class="u-w-full"
-                  variant="control"
-                  multiple
-                  searchable
-                  [options]="projectOptions()"
-                  [values]="projectIds"
-                  placeholder="選擇專案"
-                  searchPlaceholder="搜尋專案"
-                  (valuesChange)="updateProjectsField($event)"
-                  (dblclick)="$event.stopPropagation()" />
-              } @else {
-                {{ editorProjectLabels() }}
-              }
-            </dd>
-          </div>
-          <div title="雙擊編輯相關" (dblclick)="beginFieldEdit('dependencies', $event)">
-            <dt>相關</dt>
-            <dd>
-              @if (editingField() === 'dependencies') {
-                <noah-suggest-menu
-                  class="u-w-full"
-                  variant="control"
-                  multiple
-                  searchable
-                  [options]="dependencyOptions()"
-                  [values]="dependencies"
-                  placeholder="新增相關"
-                  searchPlaceholder="搜尋工作單"
-                  (valuesChange)="updateDependenciesField($event)"
-                  (dblclick)="$event.stopPropagation()" />
-              } @else if (dependencies.length) {
-                {{ editorDependencyLabels() }}
-              } @else {
-                <span class="u-text-muted">無</span>
-              }
-            </dd>
-          </div>
-          <div title="雙擊編輯狀態" (dblclick)="beginFieldEdit('status', $event)">
-            <dt>狀態</dt>
-            <dd>
-              @if (editingField() === 'status') {
-                <noah-select
-                  [options]="statusOptions"
-                  [value]="status"
-                  (valueChange)="commitSelectField('status', $event)" />
-              } @else {
-                <span class="status-tag" [attr.data-tone]="status === 'done' ? 'success' : status === 'doing' ? 'info' : 'warning'">
-                  {{ editorStatusLabel() }}
-                </span>
-              }
-            </dd>
-          </div>
-          <div title="雙擊編輯標籤" (dblclick)="beginFieldEdit('tags', $event)">
-            <dt>標籤</dt>
-            <dd>
-              @if (editingField() === 'tags') {
-                <div class="u-flex u-flex-wrap u-items-center u-gap-xs" (dblclick)="$event.stopPropagation()">
-                  @for (tag of tags; track tag) {
-                    <span class="status-tag" [attr.data-tone]="tagTone(tag)">
-                      <button
-                        type="button"
-                        data-tag-tone-trigger
-                        [attr.aria-label]="'調整標籤顏色 ' + tag"
-                        [attr.aria-expanded]="tagToneMenuOpen() && editingTagName() === tag"
-                        (click)="openTagToneMenu(tag, $event)">
-                        {{ tag }}
-                      </button>
-                      <button type="button" [attr.aria-label]="'移除標籤 ' + tag" (click)="removeDraftTag(tag)">×</button>
-                    </span>
-                  }
-                  <noah-suggest-menu
-                    variant="tag"
-                    iconOnly
-                    triggerLabel="新增標籤"
-                    placeholder="搜尋或建立標籤"
-                    createLabel="建立"
-                    searchable
-                    creatable
-                    [options]="availableDraftTagOptions()"
-                    (valueChange)="addDraftTag($event)" />
-                </div>
-              } @else if (tags.length) {
-                <div class="u-flex u-flex-wrap u-items-center u-gap-xs">
-                  @for (tag of tags; track tag) {
-                    <span class="status-tag" [attr.data-tone]="tagTone(tag)">{{ tag }}</span>
-                  }
-                </div>
-              } @else {
-                <span class="u-text-muted">無</span>
-              }
-            </dd>
-          </div>
-          <div title="雙擊編輯協作者" (dblclick)="beginFieldEdit('collaborators', $event)">
-            <dt>協作者</dt>
-            <dd>
-              @if (editingField() === 'collaborators') {
-                <noah-suggest-menu
-                  class="u-w-full"
-                  variant="control"
-                  icon="person"
-                  multiple
-                  searchable
-                  [options]="assignableMemberOptions()"
-                  [values]="collaborators"
-                  placeholder="新增協作者"
-                  searchPlaceholder="搜尋成員"
-                  (valuesChange)="updateCollaboratorsField($event)"
-                  (dblclick)="$event.stopPropagation()" />
-              } @else if (collaborators.length) {
-                <div class="u-flex u-flex-wrap u-items-center u-gap-xs">
-                  @for (person of collaborators; track person) {
-                    <span class="status-tag" data-tone="neutral">{{ person }}</span>
-                  }
-                </div>
-              } @else {
-                <span class="u-text-muted">無</span>
-              }
-            </dd>
-          </div>
-        </div>
-
-        <section class="u-grid u-gap-sm" aria-labelledby="editor-description-title">
-          <h3 id="editor-description-title" class="u-m-0 u-text-lg">說明</h3>
-          @if (editingField() === 'description') {
-            <div class="u-grid u-gap-sm">
-              <noah-input [multiline]="true" rows="5" [value]="description" (input)="updateDescription($event)" />
-              <div class="u-flex u-gap-sm">
-                <noah-button size="small" message="儲存" (click)="commitFieldEdit()" />
-                <noah-button size="small" variant="secondary" message="取消" (click)="cancelFieldEdit()" />
-              </div>
-            </div>
-          } @else {
-            <p
-              class="u-m-0 u-text-md u-break-anywhere u-text-secondary"
-              [class.u-text-muted]="!description.trim()"
-              title="雙擊編輯說明"
-              (dblclick)="beginFieldEdit('description', $event)">
-              {{ description.trim() || '尚無說明' }}
-            </p>
-          }
-
-          @if (editorImageAttachments().length) {
-            <div class="u-flex u-flex-wrap u-gap-sm">
-              @for (image of editorImageAttachments(); track image) {
-                <div class="u-grid u-gap-xs">
-                  <img
-                    class="u-h-40 u-rounded u-object-cover u-block u-border"
-                    [src]="attachmentPreviewUrl(image)"
-                    [alt]="image"
-                    width="240"
-                    height="160" />
-                  <button
-                    type="button"
-                    class="u-text-sm u-text-muted u-hover-text-danger u-text-start"
-                    [attr.aria-label]="'移除圖片 ' + image"
-                    (click)="removeEditorAttachment(image)">
-                    移除
-                  </button>
-                </div>
-              }
-            </div>
-          }
-
-          <button
-            type="button"
-            class="u-flex u-w-full u-flex-col u-items-center u-justify-center u-gap-xs u-rounded u-border u-bg-muted u-p-lg u-cursor-pointer u-hover-bg-hover"
-            (click)="openImageUploadDialog()">
-            <span class="u-text-sm u-text-brand">加入圖片</span>
-            <span class="u-text-xs u-text-muted">點擊後可貼上或選擇檔案</span>
-          </button>
-        </section>
-
-        <section class="u-grid u-gap-sm" aria-labelledby="editor-subtask-title">
-          <h3 id="editor-subtask-title" class="u-m-0 u-text-lg">子工作</h3>
-          @if (editorSubtasks().length) {
-            <ul class="u-list-none u-grid u-gap-sm">
-              @for (subtask of editorSubtasks(); track $index) {
-                <li class="u-grid u-gap-sm">
-                  @if (editingSubtaskIndex() === $index) {
-                    <div class="u-grid u-gap-sm">
-                      <noah-input
-                        label="子工作名稱"
-                        [value]="editingSubtaskTitle()"
-                        (input)="updateEditingSubtaskTitle($event)" />
-                      <div class="u-form-grid">
-                        <noah-select
-                          label="負責人"
-                          emptyLabel="未指派"
-                          [options]="assignableMemberOptions()"
-                          [value]="editingSubtaskAssignee()"
-                          (valueChange)="editingSubtaskAssignee.set($event)" />
-                        <noah-date-picker
-                          label="截止日"
-                          emptyLabel="未設定"
-                          [value]="editingSubtaskDueDate()"
-                          (valueChange)="editingSubtaskDueDate.set($event)" />
-                      </div>
-                      <div class="u-flex u-gap-sm">
-                        <noah-button size="small" message="儲存" (click)="submitSubtaskEdit()" />
-                        <noah-button size="small" variant="secondary" message="取消" (click)="cancelSubtaskEdit()" />
-                      </div>
-                    </div>
-                  } @else {
-                    <div
-                      class="u-flex u-items-center u-gap-sm u-border-bottom u-pb-sm"
-                      title="雙擊編輯子工作"
-                      (dblclick)="beginSubtaskEdit($index, $event)">
-                      <input
-                        class="u-check u-shrink-0"
-                        type="checkbox"
-                        [checked]="subtask.done"
-                        (change)="toggleEditorSubtask($index, $event)"
-                        (dblclick)="$event.stopPropagation()" />
-                      <div class="u-flex-1 u-min-w-0 u-grid u-gap-xs">
-                        <span [class.u-line-through]="subtask.done" [class.u-text-muted]="subtask.done">{{ subtask.title }}</span>
-                        <span class="u-text-sm u-text-secondary">
-                          {{ subtask.assignee || '未指派' }}
-                          @if (subtask.dueDate) {
-                            · {{ dueDateLabel(subtask.dueDate) }}
-                          }
-                        </span>
-                      </div>
-                    </div>
-                  }
-                </li>
-              }
-            </ul>
-          } @else if (!subtaskDraftOpen()) {
-            <p class="u-m-0 u-text-sm u-text-muted">尚無子工作</p>
-          }
-          @if (subtaskDraftOpen()) {
-            <div class="u-grid u-gap-sm">
-              <noah-input
-                label="子工作名稱"
-                [value]="subtaskDraft()"
-                (input)="updateSubtaskDraft($event)" />
-              <div class="u-form-grid">
-                <noah-select
-                  label="負責人"
-                  emptyLabel="未指派"
-                  [options]="assignableMemberOptions()"
-                  [value]="subtaskAssigneeDraft()"
-                  (valueChange)="subtaskAssigneeDraft.set($event)" />
-                <noah-date-picker
-                  label="截止日"
-                  emptyLabel="未設定"
-                  [value]="subtaskDueDateDraft()"
-                  (valueChange)="subtaskDueDateDraft.set($event)" />
-              </div>
-              <div class="u-flex u-gap-sm">
-                <noah-button size="small" message="新增" (click)="submitSubtaskDraft()" />
-                <noah-button size="small" variant="secondary" message="取消" (click)="cancelSubtaskDraft()" />
-              </div>
-            </div>
-          } @else {
-            <noah-button size="small" variant="secondary" message="新增子工作" (click)="beginSubtaskDraft()" />
-          }
-        </section>
-
-        <section class="u-grid u-gap-md" aria-labelledby="editor-feed-title">
-          <div class="u-flex u-items-end u-justify-between u-gap-sm u-border-bottom">
-            <h3 id="editor-feed-title" class="u-m-0 u-text-lg">討論</h3>
-            <div class="u-flex u-items-center u-gap-md" role="tablist" aria-label="留言與動態切換">
-              <button
-                type="button"
-                role="tab"
-                class="u-m-0 u-px-0 u-pt-0 u-pb-sm u-text-sm u-bg-surface u-border-none u-cursor-pointer"
-                [class.u-font-semibold]="editorFeedTab() === 'comments'"
-                [class.u-text-brand]="editorFeedTab() === 'comments'"
-                [class.u-text-muted]="editorFeedTab() !== 'comments'"
-                [attr.aria-selected]="editorFeedTab() === 'comments'"
-                (click)="changeEditorFeedTab('comments')">
-                留言
-              </button>
-              <button
-                type="button"
-                role="tab"
-                class="u-m-0 u-px-0 u-pt-0 u-pb-sm u-text-sm u-bg-surface u-border-none u-cursor-pointer"
-                [class.u-font-semibold]="editorFeedTab() === 'activity'"
-                [class.u-text-brand]="editorFeedTab() === 'activity'"
-                [class.u-text-muted]="editorFeedTab() !== 'activity'"
-                [attr.aria-selected]="editorFeedTab() === 'activity'"
-                (click)="changeEditorFeedTab('activity')">
-                全部動態
-              </button>
-            </div>
-          </div>
-
-          @if (editorFeedTab() === 'comments') {
-            <div class="u-grid u-gap-md" role="tabpanel">
-              <p class="u-m-0 u-text-sm u-text-secondary">
-                {{ editorCreatedBy }} 建立了這項工作 · {{ createdAtLabel(editorCreatedAt) }}
-              </p>
-              @for (comment of editorComments(); track $index) {
-                <div class="u-border u-rounded u-p-md u-grid u-gap-xs">
-                  <p class="u-m-0 u-text-sm u-text-secondary">{{ comment.author }} · {{ comment.time }}</p>
-                  <p class="u-m-0 u-text-md u-break-anywhere">
-                    @for (segment of commentSegments(comment.content); track $index) {
-                      @if (segment.mention) {
-                        <span class="u-font-semibold u-text-brand">{{ segment.text }}</span>
-                      } @else {
-                        {{ segment.text }}
-                      }
-                    }
-                  </p>
-                </div>
-              } @empty {
-                <p class="u-m-0 u-text-sm u-text-muted">尚無留言</p>
-              }
-            </div>
-          } @else {
-            <div class="u-grid u-gap-sm" role="tabpanel">
-              @for (entry of editorHistory(); track $index) {
-                <div class="u-flex u-flex-wrap u-justify-between u-gap-sm u-border-bottom u-pb-sm">
-                  <span>{{ entry.author }} {{ entry.content }}</span>
-                  <span class="u-text-sm u-text-secondary">{{ entry.time }}</span>
-                </div>
-              } @empty {
-                <p class="u-m-0 u-text-sm u-text-muted">尚無動態</p>
-              }
-            </div>
-          }
-
-          <div class="u-grid u-gap-sm">
-            <noah-input
-              label="新增留言"
-              [multiline]="true"
-              rows="2"
-              placeholder="輸入留言，Enter 送出，Shift+Enter 換行，可用 @ 提及"
-              [value]="commentDraft()"
-              (input)="updateCommentDraft($event)"
-              (keydown)="submitCommentOnEnter($event)" />
-            <div class="u-flex u-flex-wrap u-items-center u-gap-sm">
-              <noah-suggest-menu
-                variant="control"
-                icon="person"
-                searchable
-                triggerLabel="@ 提及"
-                placeholder="選擇成員"
-                searchPlaceholder="搜尋成員"
-                [options]="assignableMemberOptions()"
-                (valueChange)="insertCommentMention($event)" />
-              @if (commentDraft().trim()) {
-                <noah-button size="small" message="留言" (click)="submitComment()" />
-                <noah-button size="small" variant="secondary" message="取消" (click)="clearCommentDraft()" />
-              }
-            </div>
-          </div>
-        </section>
-      </div>
-    } @else {
-      <form id="roadmap-task-form" class="u-grid u-gap-md" (submit)="submitTask($event)">
-        <noah-input
-          label="工作單名稱"
-          required
-          [value]="name"
-          [invalid]="!!nameError"
-          [errorMessage]="nameError"
-          (input)="updateName($event)" />
-        <noah-input label="說明" [multiline]="true" rows="3" [value]="description" (input)="updateDescription($event)" />
-        <div class="u-form-grid">
-          <noah-select label="工作流" [options]="placementOptions()" [value]="placementValue" (valueChange)="changePlacement($event)" />
-          <noah-select label="狀態" [options]="statusOptions" [value]="status" (valueChange)="changeStatus($event)" />
-          <noah-date-picker label="截止日" emptyLabel="未設定" [value]="dueDate" (valueChange)="dueDate = $event" />
-        </div>
-        <div class="u-form-grid">
-          <div class="u-grid u-gap-xs">
-            <span class="u-text-sm u-text-secondary">負責人</span>
-            <noah-suggest-menu
-              class="u-w-full"
-              variant="control"
-              icon="person"
-              multiple
-              searchable
-              [options]="assigneePickerOptions()"
-              [values]="assigneeIds"
-              placeholder="未指派"
-              searchPlaceholder="搜尋成員"
-              (valuesChange)="updateCreateAssignees($event)" />
-          </div>
-          <div class="u-grid u-gap-xs">
-            <span class="u-text-sm u-text-secondary">協作者</span>
-            <noah-suggest-menu
-              class="u-w-full"
-              variant="control"
-              icon="person"
-              multiple
-              searchable
-              [options]="assignableMemberOptions()"
-              [values]="collaborators"
-              placeholder="新增協作者"
-              searchPlaceholder="搜尋成員"
-              (valuesChange)="collaborators = $event" />
-          </div>
-          <div class="u-grid u-gap-xs">
-            <span class="u-text-sm u-text-secondary">標籤</span>
-            <div class="u-flex u-flex-wrap u-items-center u-gap-xs">
-              @for (tag of tags; track tag) {
-                <span class="status-tag" [attr.data-tone]="tagTone(tag)">
-                  <button
-                    type="button"
-                    data-tag-tone-trigger
-                    [attr.aria-label]="'調整標籤顏色 ' + tag"
-                    [attr.aria-expanded]="tagToneMenuOpen() && editingTagName() === tag"
-                    (click)="openTagToneMenu(tag, $event)">
-                    {{ tag }}
-                  </button>
-                  <button type="button" [attr.aria-label]="'移除標籤 ' + tag" (click)="removeDraftTag(tag)">×</button>
-                </span>
-              }
-              <noah-suggest-menu
-                variant="tag"
-                iconOnly
-                triggerLabel="新增標籤"
-                placeholder="搜尋或建立標籤"
-                createLabel="建立"
-                searchable
-                creatable
-                [options]="availableDraftTagOptions()"
-                (valueChange)="addDraftTag($event)" />
-            </div>
-          </div>
-        </div>
-        <noah-file-upload
-          label="圖片"
-          title="新增圖片"
-          hint="可選擇檔案，或直接貼上圖片"
-          accept="image/*"
-          multiple
-          [files]="editorUploadFiles()"
-          (filesSelected)="addEditorImages($event)"
-          (remove)="removeEditorAttachmentAt($event)" />
-        </form>
-      }
-      <ng-container ngProjectAs="[noahDialogActions]">
-        @if (!editingId()) {
-          <noah-button type="submit" form="roadmap-task-form" message="建立工作單" />
-          <noah-button variant="secondary" message="取消" (click)="closeEditor()" />
-        }
-      </ng-container>
-    </noah-dialog>
-
-  <noah-dialog
-    [open]="imageUploadOpen()"
-    size="medium"
-    title="加入圖片"
-    eyebrow="說明"
-    closeLabel="關閉"
-    (closed)="closeImageUploadDialog()">
-    <div class="u-grid u-gap-md">
-      <p class="u-m-0 u-text-sm u-text-secondary">貼上或選擇一張圖片後，按 Enter 或完成即可加入說明。</p>
-      @if (imageUploadDraft()[0]; as draft) {
-        <div class="u-grid u-gap-xs">
-          <img
-            class="u-mx-auto u-block u-h-auto u-max-h-60 u-max-w-full u-rounded u-border"
-            [src]="attachmentPreviewUrl(draft.name)"
-            [alt]="draft.name" />
-          <button
-            type="button"
-            class="u-text-sm u-text-muted u-hover-text-danger u-text-start"
-            [attr.aria-label]="'移除圖片 ' + draft.name"
-            (click)="removeStagedImageUpload(0)">
-            移除
-          </button>
-        </div>
-      } @else {
-        <noah-file-upload
-          title="貼上或選擇圖片"
-          hint="可直接 Cmd/Ctrl+V 貼上，或選擇一張"
-          accept="image/*"
-          [multiple]="false"
-          [files]="[]"
-          (filesSelected)="stageImageUploadFiles($event)" />
-      }
-    </div>
-    <noah-button noahDialogActions message="完成" (click)="commitImageUploadDialog()" />
-  </noah-dialog>
+  <app-work-item-editor
+    [request]="editorRequest()"
+    [tagToneMenuOpen]="tagToneMenuOpen()"
+    [editingTagName]="editingTagName()"
+    [availableTags]="workItemTagOptions"
+    (closed)="closeWorkItemEditor()"
+    (deleteRequested)="deleteCard($event)"
+    (tagToneRequested)="openTagToneMenu($event.tag, $event.event)"
+  />
 
   @if (deleteConfirmation.prompt(); as dialog) {
     <noah-dialog
@@ -967,6 +606,7 @@
       cancelLabel="取消"
       [showClose]="false"
       (confirmed)="deleteConfirmation.confirm()"
-      (closed)="deleteConfirmation.cancel()" />
+      (closed)="deleteConfirmation.cancel()"
+    />
   }
 </section>

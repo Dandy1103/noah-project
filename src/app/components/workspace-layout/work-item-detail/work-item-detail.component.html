@@ -4,7 +4,8 @@
   [title]="item.name"
   [eyebrow]="item.key + ' · ' + store.projectById(item.projectId).name"
   closeLabel="關閉工作單詳情"
-  (closed)="closeDetail()">
+  (closed)="closeDetail()"
+>
   <div class="u-grid u-gap-lg">
     <section class="u-grid u-gap-sm" aria-labelledby="work-description-title">
       <h3 id="work-description-title" class="u-text-lg">說明</h3>
@@ -16,22 +17,26 @@
         label="狀態"
         [options]="statusOptions"
         [value]="item.status"
-        (valueChange)="changeStatus($event)" />
+        (valueChange)="changeStatus($event)"
+      />
       <noah-select
         label="排程"
         [options]="sprintOptions"
         [value]="item.sprintId"
-        (valueChange)="changeSprint($event)" />
+        (valueChange)="changeSprint($event)"
+      />
       <noah-select
         label="工作分類"
         [options]="epicOptions"
         [value]="item.epic"
-        (valueChange)="changeEpic($event)" />
+        (valueChange)="changeEpic($event)"
+      />
       <noah-select
         label="水道"
         [options]="waterwayOptions"
         [value]="item.waterwayId"
-        (valueChange)="changeWaterway($event)" />
+        (valueChange)="changeWaterway($event)"
+      />
       <div class="u-grid u-gap-sm">
         <span class="u-text-sm u-font-semibold">標籤</span>
         <div class="u-flex u-flex-wrap u-gap-xs">
@@ -45,11 +50,28 @@
     </section>
 
     <dl class="noah-description-list noah-description-list--divided">
-      <div><dt>處理人</dt><dd>{{ item.assignees.join('、') || '未指派' }}</dd></div>
-      <div><dt>協作者</dt><dd>{{ item.collaborators.join('、') || '無' }}</dd></div>
-      <div><dt>開始日</dt><dd>{{ item.startDate }}</dd></div>
-      <div><dt>截止日</dt><dd>{{ item.dueDate || '未設定' }}</dd></div>
-      <div><dt>工時</dt><dd>預估 {{ item.estimateHours }} 小時 · 實際 {{ item.actualHours }} 小時</dd></div>
+      <div>
+        <dt>處理人</dt>
+        <dd>{{ item.assignees.join("、") || "未指派" }}</dd>
+      </div>
+      <div>
+        <dt>協作者</dt>
+        <dd>{{ item.collaborators.join("、") || "無" }}</dd>
+      </div>
+      <div>
+        <dt>開始日</dt>
+        <dd>{{ item.startDate }}</dd>
+      </div>
+      <div>
+        <dt>截止日</dt>
+        <dd>{{ item.dueDate || "未設定" }}</dd>
+      </div>
+      <div>
+        <dt>工時</dt>
+        <dd>
+          預估 {{ item.estimateHours }} 小時 · 實際 {{ item.actualHours }} 小時
+        </dd>
+      </div>
     </dl>
 
     <section class="u-grid u-gap-sm" aria-labelledby="subtask-title">
@@ -57,7 +79,11 @@
       <ul class="u-grid u-gap-sm u-list-none">
         @for (subtask of item.subtasks; track subtask.title) {
           <li class="u-flex u-items-center u-gap-sm u-border-bottom u-pb-sm">
-            <span class="status-tag" [attr.data-tone]="subtask.done ? 'success' : 'neutral'">{{ subtask.done ? '完成' : '待辦' }}</span>
+            <span
+              class="status-tag"
+              [attr.data-tone]="subtask.done ? 'success' : 'neutral'"
+              >{{ subtask.done ? "完成" : "待辦" }}</span
+            >
             <span>{{ subtask.title }}</span>
           </li>
         }
@@ -70,7 +96,9 @@
         @for (comment of item.comments; track $index) {
           <div class="u-border u-rounded u-p-md">
             <p>{{ comment.content }}</p>
-            <p class="u-text-sm u-text-secondary u-mt-sm">{{ comment.author }} · {{ comment.time }}</p>
+            <p class="u-text-sm u-text-secondary u-mt-sm">
+              {{ comment.author }} · {{ comment.time }}
+            </p>
           </div>
         }
       </div>
@@ -88,14 +116,23 @@
       <h3 id="history-title" class="u-text-lg">異動紀錄</h3>
       <ul class="u-grid u-gap-sm u-list-none">
         @for (entry of item.history; track $index) {
-          <li class="u-flex u-flex-wrap u-justify-between u-gap-sm u-border-bottom u-pb-sm">
+          <li
+            class="u-flex u-flex-wrap u-justify-between u-gap-sm u-border-bottom u-pb-sm"
+          >
             <span>{{ entry.content }}</span>
-            <span class="u-text-sm u-text-secondary">{{ entry.author }} · {{ entry.time }}</span>
+            <span class="u-text-sm u-text-secondary"
+              >{{ entry.author }} · {{ entry.time }}</span
+            >
           </li>
         }
       </ul>
     </section>
   </div>
 
-  <noah-button noahDialogActions variant="secondary" message="關閉" (click)="closeDetail()" />
+  <noah-button
+    noahDialogActions
+    variant="secondary"
+    message="關閉"
+    (click)="closeDetail()"
+  />
 </noah-dialog>

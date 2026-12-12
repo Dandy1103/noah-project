@@ -1,13 +1,18 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
-import { NoahButtonComponent, NoahDialogComponent, NoahSelectComponent, type NoahSelectOption } from '@dandy1103/ui';
-import { ProjectWorkspaceStore } from '../../../core/project-workspace.store';
-import { WorkItem, WorkStatus } from '../../../core/project-workspace.model';
+import { Component, EventEmitter, Input, Output, inject } from "@angular/core";
+import {
+  NoahButtonComponent,
+  NoahDialogComponent,
+  NoahSelectComponent,
+  type NoahSelectOption,
+} from "@dandy1103/ui";
+import { ProjectWorkspaceStore } from "../../../core/project-workspace.store";
+import { WorkItem, WorkStatus } from "../../../core/project-workspace.model";
 
 @Component({
-  selector: 'app-work-item-detail',
+  selector: "app-work-item-detail",
   standalone: true,
   imports: [NoahButtonComponent, NoahDialogComponent, NoahSelectComponent],
-  templateUrl: './work-item-detail.component.html',
+  templateUrl: "./work-item-detail.component.html",
 })
 export class WorkItemDetailComponent {
   readonly store = inject(ProjectWorkspaceStore);
@@ -16,26 +21,32 @@ export class WorkItemDetailComponent {
   @Output() readonly closed = new EventEmitter<void>();
 
   readonly statusOptions: readonly NoahSelectOption[] = [
-    { value: 'todo', label: '待處理' },
-    { value: 'doing', label: '進行中' },
-    { value: 'done', label: '已完成' },
+    { value: "todo", label: "待處理" },
+    { value: "doing", label: "進行中" },
+    { value: "done", label: "已完成" },
   ];
 
   get sprintOptions(): readonly NoahSelectOption[] {
-    return this.store.sprints()
+    return this.store
+      .sprints()
       .filter((sprint) => sprint.projectId === this.item.projectId)
-      .map((sprint) => ({ value: sprint.id, label: `${sprint.name} · ${this.store.sprintMeta(sprint)}` }));
+      .map((sprint) => ({
+        value: sprint.id,
+        label: `${sprint.name} · ${this.store.sprintMeta(sprint)}`,
+      }));
   }
 
   get epicOptions(): readonly NoahSelectOption[] {
-    const epics = this.store.workItems()
+    const epics = this.store
+      .workItems()
       .filter((workItem) => workItem.projectId === this.item.projectId)
       .map((workItem) => workItem.epic);
     return [...new Set(epics)].map((epic) => ({ value: epic, label: epic }));
   }
 
   get waterwayOptions(): readonly NoahSelectOption[] {
-    return this.store.waterwaysForSprint(this.item.sprintId)
+    return this.store
+      .waterwaysForSprint(this.item.sprintId)
       .map((waterway) => ({ value: waterway.id, label: waterway.name }));
   }
 
@@ -60,6 +71,9 @@ export class WorkItemDetailComponent {
   }
 
   statusLabel(status: WorkStatus): string {
-    return this.statusOptions.find((option) => option.value === status)?.label ?? status;
+    return (
+      this.statusOptions.find((option) => option.value === status)?.label ??
+      status
+    );
   }
 }

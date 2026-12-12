@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from "@angular/core";
 import {
   NoahButtonComponent,
   NoahDatePickerComponent,
@@ -7,12 +7,12 @@ import {
   NoahSelectComponent,
   NoahSuggestMenuComponent,
   type NoahSelectOption,
-} from '@dandy1103/ui';
-import type { ProjectMemberOption } from '../../../core/project-api.service';
-import { CreateProjectDraft } from '../../../core/project-workspace.model';
+} from "@dandy1103/ui";
+import type { ProjectMemberOption } from "../../../core/project-api.service";
+import { CreateProjectDraft } from "../../../core/project-workspace.model";
 
 @Component({
-  selector: 'app-create-project-dialog',
+  selector: "app-create-project-dialog",
   standalone: true,
   imports: [
     NoahButtonComponent,
@@ -22,47 +22,52 @@ import { CreateProjectDraft } from '../../../core/project-workspace.model';
     NoahSelectComponent,
     NoahSuggestMenuComponent,
   ],
-  templateUrl: './create-project-dialog.component.html',
+  templateUrl: "./create-project-dialog.component.html",
 })
 export class CreateProjectDialogComponent {
   @Input() open = false;
   @Input() saving = false;
-  @Input() apiError = '';
+  @Input() apiError = "";
   @Input() memberOptions: readonly ProjectMemberOption[] = [];
   @Output() readonly closed = new EventEmitter<void>();
   @Output() readonly projectCreated = new EventEmitter<CreateProjectDraft>();
 
   readonly templateOptions: readonly NoahSelectOption[] = [
-    { value: 'standard-kanban', label: '標準看板：未分類 / 進行中 / 測試中 / 已完成' },
-    { value: 'blank', label: '空白專案' },
+    {
+      value: "standard-kanban",
+      label: "標準看板：未分類 / 進行中 / 測試中 / 已完成",
+    },
+    { value: "blank", label: "空白專案" },
   ];
-  name = '';
-  slug = '';
-  description = '';
-  startDate = '';
-  endDate = '';
-  templateId: CreateProjectDraft['templateId'] = 'standard-kanban';
+  name = "";
+  slug = "";
+  description = "";
+  startDate = "";
+  endDate = "";
+  templateId: CreateProjectDraft["templateId"] = "standard-kanban";
   memberIds: string[] = [];
   submitted = false;
   private slugTouched = false;
 
   get nameError(): string {
-    if (!this.submitted) return '';
+    if (!this.submitted) return "";
     const length = this.name.trim().length;
-    if (!length) return '請輸入專案名稱';
-    return length < 2 || length > 50 ? '專案名稱須為 2～50 字' : '';
+    if (!length) return "請輸入專案名稱";
+    return length < 2 || length > 50 ? "專案名稱須為 2～50 字" : "";
   }
 
   get slugError(): string {
-    if (!this.submitted) return '';
+    if (!this.submitted) return "";
     const slug = this.slug.trim();
-    if (!slug) return '請輸入專案代號';
-    return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? '' : '僅可使用小寫英數字與連字號';
+    if (!slug) return "請輸入專案代號";
+    return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
+      ? ""
+      : "僅可使用小寫英數字與連字號";
   }
 
   get dateError(): string {
-    if (!this.submitted || !this.startDate || !this.endDate) return '';
-    return this.endDate < this.startDate ? '結束日期不可早於開始日期' : '';
+    if (!this.submitted || !this.startDate || !this.endDate) return "";
+    return this.endDate < this.startDate ? "結束日期不可早於開始日期" : "";
   }
 
   closeDialog(): void {
@@ -85,7 +90,8 @@ export class CreateProjectDialogComponent {
   }
 
   updateTemplate(templateId: string): void {
-    if (templateId === 'standard-kanban' || templateId === 'blank') this.templateId = templateId;
+    if (templateId === "standard-kanban" || templateId === "blank")
+      this.templateId = templateId;
   }
 
   updateMembers(memberIds: readonly string[]): void {
@@ -107,17 +113,20 @@ export class CreateProjectDialogComponent {
       startDate: this.startDate,
       endDate: this.endDate,
       templateId: this.templateId,
-      members: this.memberIds.map((userId) => ({ userId, role: 'MEMBER' as const })),
+      members: this.memberIds.map((userId) => ({
+        userId,
+        role: "MEMBER" as const,
+      })),
     });
   }
 
   private resetForm(): void {
-    this.name = '';
-    this.slug = '';
-    this.description = '';
-    this.startDate = '';
-    this.endDate = '';
-    this.templateId = 'standard-kanban';
+    this.name = "";
+    this.slug = "";
+    this.description = "";
+    this.startDate = "";
+    this.endDate = "";
+    this.templateId = "standard-kanban";
     this.memberIds = [];
     this.submitted = false;
     this.slugTouched = false;
@@ -127,17 +136,18 @@ export class CreateProjectDialogComponent {
     const slug = value
       .trim()
       .toLowerCase()
-      .replace(/[^a-z0-9\u4e00-\u9fff]+/g, '-')
-      .replace(/[\u4e00-\u9fff]/g, '')
-      .replace(/^-+|-+$/g, '')
+      .replace(/[^a-z0-9\u4e00-\u9fff]+/g, "-")
+      .replace(/[\u4e00-\u9fff]/g, "")
+      .replace(/^-+|-+$/g, "")
       .slice(0, 50);
-    return slug || (value.trim() ? 'project' : '');
+    return slug || (value.trim() ? "project" : "");
   }
 
   private readInputValue(event: Event): string {
     const target = event.target;
-    return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+    return target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement
       ? target.value
-      : '';
+      : "";
   }
 }
