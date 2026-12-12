@@ -8,7 +8,7 @@ import {
   NoahSuggestMenuComponent,
   type NoahSelectOption,
 } from '@dandy1103/ui';
-import type { ProjectMemberOption } from '../../../core/project-navigation-api.service';
+import type { ProjectMemberOption } from '../../../core/project-api.service';
 import { CreateProjectDraft } from '../../../core/project-workspace.model';
 
 @Component({

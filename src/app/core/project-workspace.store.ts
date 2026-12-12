@@ -1,5 +1,5 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { ProjectBoardConflictError, ProjectNavigationApiService } from './project-navigation-api.service';
+import { ProjectBoardConflictError, ProjectNavigationApiService } from './project-api.service';
 import type { CreatedProject, ProjectPortfolioItem } from './project-portfolio.model';
 import type {
   BoardGroupBy,
@@ -61,13 +61,6 @@ export class ProjectWorkspaceStore {
     const selectedId = this.selectedWorkItemId();
     return this.workItems().find((item) => item.id === selectedId) ?? null;
   });
-  readonly myWorkItems = computed(() => this.workItems().filter((item) => {
-    if (!this.currentUserEmployeeNumber) return item.assignees.includes(this.currentUserName);
-    if (item.assigneeIds.some((id) => !!id)) {
-      return item.assigneeIds.includes(this.currentUserEmployeeNumber);
-    }
-    return item.assignees.includes(this.currentUserName);
-  }));
   private notificationTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -946,10 +939,6 @@ export class ProjectWorkspaceStore {
 
   private shortDate(isoDate: string): string {
     return isoDate.slice(5).replace('-', '/');
-  }
-
-  memberAllocationTotal(member: ProjectMember): number {
-    return member.allocations.reduce((total, allocation) => total + allocation.percentage, 0);
   }
 
   memberWorkItems(memberName: string): WorkItem[] {

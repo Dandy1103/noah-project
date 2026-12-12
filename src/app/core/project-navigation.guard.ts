@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
-import { ProjectWorkspaceStore } from './core/project-workspace.store';
-import { ProjectPortfolioStore } from './core/project-portfolio.store';
+import { ProjectWorkspaceStore } from './project-workspace.store';
+import { ProjectPortfolioStore } from './project-portfolio.store';
 
 export const redirectToDefaultProject: CanActivateFn = async () => {
   const store = inject(ProjectWorkspaceStore);

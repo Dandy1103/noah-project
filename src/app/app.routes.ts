@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { ComingSoonComponent } from './pages/coming-soon/coming-soon.component';
 import { WorkspaceComponent } from './components/workspace-layout/workspace.component';
-import { redirectToDefaultProject, requireProjectAccess } from './project-navigation.guard';
+import { redirectToDefaultProject, requireProjectAccess } from './core/project-navigation.guard';
 import { createSessionCheck } from '@dandy1103/common';
 import { MyWorkComponent } from './components/workspace-layout/my-work/my-work.component';
 import { MyProjectsComponent } from './pages/my-projects/my-projects.component';

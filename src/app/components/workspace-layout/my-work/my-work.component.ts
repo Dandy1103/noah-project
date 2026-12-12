@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { NoahSelectComponent, type NoahSelectOption } from '@dandy1103/ui';
-import { ProjectNavigationApiService } from '../../../core/project-navigation-api.service';
+import { ProjectNavigationApiService } from '../../../core/project-api.service';
 import { ProjectWorkspaceStore } from '../../../core/project-workspace.store';
 import { MyWorkItem, SprintPhase, WorkStatus } from '../../../core/project-workspace.model';
 

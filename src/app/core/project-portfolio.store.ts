@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import type { CreateProjectDraft } from './project-workspace.model';
-import { ProjectNavigationApiService } from './project-navigation-api.service';
-import type { ProjectMemberOption } from './project-navigation-api.service';
+import { ProjectNavigationApiService } from './project-api.service';
+import type { ProjectMemberOption } from './project-api.service';
 import type {
   CreatedProject,
   ProjectListFilter,
